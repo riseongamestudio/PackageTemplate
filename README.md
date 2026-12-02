@@ -1,5 +1,7 @@
 # RiseOn.PackageName
 
+<!-- Tác giả tạo pack đọc https://github.com/riseongamestudio/PackageTemplate/blob/main/CONTRIBUTING.md. -->
+
 <!-- Hai, ba câu cho dev dùng pack: pack làm gì, dùng trong trường hợp nào. -->
 
 Package `com.riseon.packagename`, namespace `RiseOn.PackageName`.
@@ -19,7 +21,7 @@ Package `com.riseon.packagename`, namespace `RiseOn.PackageName`.
 | Phụ thuộc | Cách có | Dùng cho |
 |---|---|---|
 | Unity 6000.3 | | Bản đang dùng để phát triển |
-| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | <!-- Phần nào của pack dùng Odin --> |
+| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó để cài đặt như nhau |
 
 Odin không có trên UPM nên phải cài vào project trước. Thiếu Odin thì project báo một
 lỗi từ `RiseOn.PackageName.Requirements`.
@@ -43,6 +45,7 @@ Odin, cột "Dùng cho" ghi "Pack không dùng Odin, nhưng mọi pack RiseOn đ
 **Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon` vào
 `Packages/manifest.json`, rồi thêm package:
 
+<!-- riseon:self-install -->
 ```json
 {
   "scopedRegistries": [
@@ -57,6 +60,7 @@ Odin, cột "Dùng cho" ghi "Pack không dùng Odin, nhưng mọi pack RiseOn đ
   }
 }
 ```
+<!-- /riseon:self-install -->
 
 <!-- Phụ thuộc lấy từ registry khác (OpenUPM...) thì thêm registry đó với scope của nó vào ví dụ trên. -->
 

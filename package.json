@@ -8,5 +8,9 @@
   "author": {
     "name": "RiseOn"
   },
-  "dependencies": {}
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/PackageTemplate.git"
+  }
 }

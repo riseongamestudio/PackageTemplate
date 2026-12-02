@@ -4,6 +4,36 @@ Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đ
 [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
 [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Unreleased]
+
+### Sửa
+
+- Người bảo trì template kiểm init root/monorepo, chạy lại giữ GUID và validator worktree/Git trên Windows/Linux bằng pin hiện tại; skeleton tiếp tục không có meta dùng chung.
+
+- Người bảo trì dùng cùng revision tooling cho launcher, lint và release; validator kiểm meta/GUID ở gốc plugin `.androidlib`.
+
+### Đồng bộ chung
+
+- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+
+- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+
+### Thêm
+
+- Tác giả tạo pack có launcher kiểm SHA/digest, workflow lint/release pin cùng revision, checklist review và hướng dẫn root/monorepo/sandbox.
+
+### Sửa
+
+- Người tích hợp có bước nghiệm thu pin bằng bootstrap cache trống và kiểm liên kết luật/workflow; HTTP 404 giữ trạng thái bàn giao chưa hoàn tất.
+- Tác giả dùng skeleton C# có BOM/CRLF/không newline cuối, repository metadata và marker cài đặt riêng cho package.
+- Người thiếu Odin nhận hướng dẫn cài SDK có license từ Requirements.
+
+### Nâng cấp
+
+- Tác giả tạo repo đích trống bằng init, tách repo/package/namespace/path và kiểm diff trước khi áp dụng.
+- Người tích hợp giữ cùng SHA trong riseon-tooling.json, hai workflow và input tooling-sha; cài requirements đã pin, sinh meta riêng trong sandbox và chép lại sau review.
+- Người bảo trì giữ package placeholder ở version hiện có, không tạo tag/release cho template.
+
 ## [1.0.0] - YYYY-MM-DD
 
 ### Thêm
