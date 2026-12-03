@@ -82,13 +82,13 @@ def main():
     for kind in ("lint", "release"):
         caller = (ROOT / ".github/workflows" / (kind + ".yml")).read_text(encoding="utf-8")
         assert ".yml@" + pin["commit"] in caller and "tooling-sha: " + pin["commit"] in caller
-    if not args.tooling_root:
-        assert json.loads(run(launcher + ["check-tooling-pin", "--root", ROOT]))["state"] == "PUBLIC_TOOLING_VERIFIED"
     documents = {}
     check_standards((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"), pin, args.tooling_root, documents)
     assert not run(["git", "ls-files", "*.meta"]).strip(), "Skeleton must stay GUID-free"
     bundle = json.loads(run(launcher + ["bootstrap"]))
     run([sys.executable, "-m", "pip", "install", "-r", bundle["requirements"]])
+    if not args.tooling_root:
+        assert json.loads(run(launcher + ["check-tooling-pin", "--root", ROOT]))["state"] == "PUBLIC_TOOLING_VERIFIED"
     template_sha = run(["git", "rev-parse", "HEAD"]).decode().strip()
     with tempfile.TemporaryDirectory(prefix="template-fixtures-") as temp:
         for layout, folders in (("root", ["."]), ("mono", ["Core", "RemoteConfig"])):
