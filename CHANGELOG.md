@@ -8,6 +8,9 @@ Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đ
 
 ### Sửa
 
+- Tác giả và reviewer theo đường onboarding của template và init tới cùng bộ chuẩn đầy đủ về commit, bố cục/hook component, họ API đối xứng và mô tả package/repo; pin, digest và hai caller dùng revision UPM đã review của P01.
+- Người bảo trì kiểm nội dung luật từ CONTRIBUTING của template và output init root/monorepo; bước kiểm local không thay nghiệm thu tải revision qua mạng trước khi bàn giao.
+
 - Người bảo trì template kiểm init root/monorepo, chạy lại giữ GUID và validator worktree/Git trên Windows/Linux bằng pin hiện tại; skeleton tiếp tục không có meta dùng chung.
 
 - Người bảo trì dùng cùng revision tooling cho launcher, lint và release; validator kiểm meta/GUID ở gốc plugin `.androidlib`.

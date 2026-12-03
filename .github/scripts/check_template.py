@@ -2,10 +2,12 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -34,6 +36,41 @@ def fixture_meta(root, folder):
         Path(str(path) + ".meta").write_bytes(("fileFormatVersion: 2\nguid: " + guid + "\n").encode())
 
 
+def check_standards(contributing, pin, tooling_root, documents):
+    links = re.findall(r"https://github.com/riseongamestudio/upm/blob/([^/)]+)/([^\s)#]+)", contributing)
+    assert links, "CONTRIBUTING must link to immutable RiseOn standards"
+    assert all(sha == pin["commit"] for sha, _ in links), "Standards links differ from the tooling pin"
+    assert (pin["commit"], "CONTRIBUTING.md") in links
+
+    # Read committed documents, never an unrelated working tree or main.
+    for relative in dict.fromkeys([path for _, path in links] +
+                                 ["CONTRIBUTING.md", "docs/standards/code.md", "docs/standards/documentation.md"]):
+        if relative in documents:
+            continue
+        if tooling_root:
+            source = run(["git", "-C", tooling_root, "show", pin["commit"] + ":" + relative])
+        else:
+            url = "https://raw.githubusercontent.com/" + pin["repository"] + "/" + pin["commit"] + "/" + relative
+            with urllib.request.urlopen(url, timeout=30) as response:
+                source = response.read(1024 * 1024 + 1)
+            assert len(source) <= 1024 * 1024, "Standards document exceeds budget"
+        documents[relative] = source.decode("utf-8")
+    entry = documents["CONTRIBUTING.md"]
+    for relative in ("docs/standards/code.md", "docs/standards/documentation.md"):
+        assert "](" + relative in entry, "Canonical entry must lead to " + relative
+    for phrase in ("Mặc định không thêm dòng `Co-Authored-By`", "Chỉ dẫn trực tiếp", "trailer cụ thể"):
+        assert phrase in entry, "Commit standard is incomplete: " + phrase
+    code = documents["docs/standards/code.md"]
+    for phrase in ("Runtime/", "interface", "base abstract", "Concretes/", "SetupEditor", "Reset",
+                   "`virtual`", "protected virtual", "`protected`", "đối xứng",
+                   "UpcaseFirst", "DowncaseFirst", "UpcaseLast", "DowncaseLast"):
+        assert phrase in code, "Code standard is incomplete: " + phrase
+    documentation = documents["docs/standards/documentation.md"]
+    for phrase in ("`package.json.description` dùng tiếng Anh Mỹ", "About bằng tiếng Việt",
+                   "topic chức năng thực tế", "không dùng tên dependency"):
+        assert phrase in documentation, "Documentation standard is incomplete: " + phrase
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tooling-root", type=Path)
@@ -45,6 +82,8 @@ def main():
     for kind in ("lint", "release"):
         caller = (ROOT / ".github/workflows" / (kind + ".yml")).read_text(encoding="utf-8")
         assert ".yml@" + pin["commit"] in caller and "tooling-sha: " + pin["commit"] in caller
+    documents = {}
+    check_standards((ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"), pin, args.tooling_root, documents)
     assert not run(["git", "ls-files", "*.meta"]).strip(), "Skeleton must stay GUID-free"
     bundle = json.loads(run(launcher + ["bootstrap"]))
     run([sys.executable, "-m", "pip", "install", "-r", bundle["requirements"]])
@@ -62,6 +101,10 @@ def main():
                     init.append("--add-package")
                 state = json.loads(run(launcher + init))
                 assert state["state"] == "COMPLETE", state
+                check_standards((destination / "CONTRIBUTING.md").read_text(encoding="utf-8"), pin, args.tooling_root, documents)
+                for kind in ("lint", "release"):
+                    caller = (destination / ".github/workflows" / (kind + ".yml")).read_text(encoding="utf-8")
+                    assert ".yml@" + pin["commit"] in caller and "tooling-sha: " + pin["commit"] in caller
                 fixture_meta(destination, folder)
             for folder in folders:
                 leaf = "fixture" if folder in (".", "Core") else "fixture.remoteconfig"
@@ -76,7 +119,7 @@ def main():
             for source in (["--worktree"], ["--ref", "HEAD"]):
                 report = json.loads(run(launcher + ["check", "--root", destination, "--all", "--repository", "riseongamestudio/TemplateFixture"] + source))
                 assert report["ok"], report
-            print(layout + ": init, GUID fixtures, idempotent rerun, worktree and Git validation passed", flush=True)
+            print(layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, worktree and Git validation passed", flush=True)
 
 
 if __name__ == "__main__":
