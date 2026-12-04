@@ -132,4 +132,10 @@ Tác giả dùng 0–9999 cho UI game; 10000–19999 cho màn che Scene (mặc �
 
 ## Bước boot cho pack
 
-Tác giả tích hợp Bootstrapper dùng [khung bước](Templates~/BootStep.cs.txt) và [settings](Templates~/BootStepSettings.cs.txt), thay tên và lưu BootStepSettings trong asset settings của pack. Khai dependency com.riseon.bootstrapper khi dùng khung này; generator phát hiện bước và giữ đúng đối tượng static trong SDK. Asset settings do dev tạo trong Resources, không lưu vào package. Trường boot chỉ vẽ ở Project Settings > RiseOn > Bootstrapper; trang pack đặt nút dẫn tới bước. Tác giả thêm test dùng RiseOn.Bootstrapper.Testing và PrebuildSetup của Bootstrapper. Khung trong Templates~ không được Unity compile tự động.
+Tác giả tích hợp Bootstrapper chép [khung bước](Templates~/BootStep.cs.txt) và [settings](Templates~/BootStepSettings.cs.txt) thành hai file `.cs` trong assembly runtime của pack:
+
+1. Tác giả thay `#SCRIPTNAME#` trong cả hai mẫu bằng cùng tên bước, ví dụ `Widget`, rồi đặt tên file `Widget.cs` và `WidgetSettings.cs`.
+2. Tác giả thay `#NAMESPACE#` trong cả hai mẫu bằng namespace đã chọn qua `init --namespace`, khớp `namespace` của package trong `riseon-pack.json` và `rootNamespace` của asmdef runtime. Namespace độc lập với tên script, repo và ID package; ví dụ bước `Widget` có thể thuộc `RiseOn.Services.Content`. Thuộc tính `rootNamespace` không tự bọc mã C# vào namespace.
+3. Tác giả triển khai `ExecuteAsync` và khai các stage/settings cần cho pack trước khi bật bước boot. Tác giả giữ SDK, stage, step và settings trong cùng namespace pack, đồng thời lưu BootStepSettings trong asset settings của pack.
+
+Tác giả khai dependency com.riseon.bootstrapper khi dùng khung này; generator phát hiện bước và giữ đúng đối tượng static trong SDK. Asset settings do dev tạo trong Resources, không lưu vào package. Trường boot chỉ vẽ ở Project Settings > RiseOn > Bootstrapper; trang pack đặt nút dẫn tới bước. Tác giả thêm test dùng RiseOn.Bootstrapper.Testing và PrebuildSetup của Bootstrapper. Khung trong Templates~ không được Unity compile tự động.

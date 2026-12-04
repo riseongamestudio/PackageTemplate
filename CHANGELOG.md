@@ -24,6 +24,10 @@ Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đ
 
 ### Thêm
 
+- Tác giả tích hợp Bootstrapper dùng hai mẫu `Templates~/BootStep.cs.txt` và `BootStepSettings.cs.txt`, triển khai `ExecuteAsync`, khai dependency `com.riseon.bootstrapper` và tạo asset settings trong Resources của project.
+- Tác giả tạo bước boot thay `#SCRIPTNAME#` và `#NAMESPACE#` trong cả hai mẫu theo hướng dẫn CONTRIBUTING; tác giả đã chép mẫu bổ sung namespace khớp config/asmdef cho SDK, stage, step và settings.
+- Tác giả chọn sorting order theo CONTRIBUTING: UI game 0–9999, màn che Scene 10000–19999 (mặc định 15000), Debug do Unity vẽ 20000–29999 và giả lập native/OS trong Editor 30000–32767; mỗi pack chỉ kiểm và mô tả dải của mình.
+
 - Tác giả tạo pack có launcher kiểm SHA/digest, workflow lint/release pin cùng revision, checklist review và hướng dẫn root/monorepo/sandbox.
 
 ### Sửa
