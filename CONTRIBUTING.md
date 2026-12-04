@@ -124,3 +124,12 @@ Người tạo repo Git chạy `git init` tại đích, stage chính xác file �
 Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/9c0b5e62cb4327e96d84d67125078c153baf3dba/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
 
 Người bảo trì PackageTemplate dùng CI init root/monorepo với GUID fixture trong thư mục tạm rồi kiểm worktree/Git bằng pin hiện tại trên Windows/Linux. Fixture xác minh hợp đồng tĩnh; bước Unity import/compile với SDK có license vẫn chạy riêng trong sandbox.
+
+
+## Sorting order
+
+Tác giả dùng 0–9999 cho UI game; 10000–19999 cho màn che Scene (mặc định 15000, chỉnh trên trang Scene); 20000–29999 cho Debug do Unity vẽ; 30000–32767 cho giả lập native/OS trong Editor. Mỗi pack chỉ kiểm và ghi README về dải của chính mình.
+
+## Bước boot cho pack
+
+Tác giả tích hợp Bootstrapper dùng [khung bước](Templates~/BootStep.cs.txt) và [settings](Templates~/BootStepSettings.cs.txt), thay tên và lưu BootStepSettings trong asset settings của pack. Khai dependency com.riseon.bootstrapper khi dùng khung này; generator phát hiện bước và giữ đúng đối tượng static trong SDK. Asset settings do dev tạo trong Resources, không lưu vào package. Trường boot chỉ vẽ ở Project Settings > RiseOn > Bootstrapper; trang pack đặt nút dẫn tới bước. Tác giả thêm test dùng RiseOn.Bootstrapper.Testing và PrebuildSetup của Bootstrapper. Khung trong Templates~ không được Unity compile tự động.
