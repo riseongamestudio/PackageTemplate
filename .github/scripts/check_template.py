@@ -25,8 +25,7 @@ def fixture_meta(root, folder):
     # remains a separate sandbox check with the project's licensed SDKs.
     leaves = [p for p in package.rglob("*") if p.is_file()
               and not any(part.startswith((".", "~")) or part.endswith("~") for part in p.relative_to(package).parts)
-              and p.relative_to(package).as_posix() not in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md")
-              and not p.relative_to(package).as_posix().startswith("tools/")]
+              and not p.name.endswith(".meta")]
     paths = set(leaves)
     for path in leaves:
         paths.update(p for p in path.parents if p != package and package in p.parents)
@@ -90,38 +89,51 @@ def main():
     if not args.tooling_root:
         assert json.loads(run(launcher + ["check-tooling-pin", "--root", ROOT]))["state"] == "PUBLIC_TOOLING_VERIFIED"
     template_sha = run(["git", "rev-parse", "HEAD"]).decode().strip()
+    expected_npmignore = run(["git", "show", template_sha + ":.npmignore"])
     with tempfile.TemporaryDirectory(prefix="template-fixtures-") as temp:
-        for layout, folders in (("root", ["."]), ("mono", ["Core", "RemoteConfig"])):
-            destination = Path(temp) / layout
-            for i, folder in enumerate(folders):
-                leaf = "fixture" if folder in (".", "Core") else "fixture.remoteconfig"
-                namespace = "RiseOn.Fixture" if i == 0 else "RiseOn.Fixture.RemoteConfig"
-                init = ["init", "--root", destination, "--repo", "riseongamestudio/TemplateFixture", "--package", "com.riseon." + leaf,
-                        "--namespace", namespace, "--path", folder, "--description", "Exercises package initialization.",
-                        "--template-root", ROOT, "--template-sha", template_sha, "--tooling-sha", pin["commit"], "--apply"]
-                if i:
-                    init.append("--add-package")
-                state = json.loads(run(launcher + init))
-                assert state["state"] == "COMPLETE", state
-                check_standards((destination / "CONTRIBUTING.md").read_text(encoding="utf-8"), pin, args.tooling_root, documents)
-                for kind in ("lint", "release"):
-                    caller = (destination / ".github/workflows" / (kind + ".yml")).read_text(encoding="utf-8")
-                    assert ".yml@" + pin["commit"] in caller and "tooling-sha: " + pin["commit"] in caller
-                fixture_meta(destination, folder)
-            for folder in folders:
-                leaf = "fixture" if folder in (".", "Core") else "fixture.remoteconfig"
-                namespace = "RiseOn.Fixture.RemoteConfig" if folder == "RemoteConfig" else "RiseOn.Fixture"
-                rerun = ["init", "--root", destination, "--repo", "riseongamestudio/TemplateFixture", "--package", "com.riseon." + leaf,
-                         "--namespace", namespace, "--path", folder, "--description", "Exercises package initialization.",
-                         "--template-root", ROOT, "--template-sha", template_sha, "--tooling-sha", pin["commit"], "--apply"]
-                assert json.loads(run(launcher + rerun))["state"] == "ALREADY_INITIALIZED"
-            run(["git", "init", "-q"], cwd=destination)
-            run(["git", "add", "--", "."], cwd=destination)
-            run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Initialized fixture"], cwd=destination)
-            for source in (["--worktree"], ["--ref", "HEAD"]):
-                report = json.loads(run(launcher + ["check", "--root", destination, "--all", "--repository", "riseongamestudio/TemplateFixture"] + source))
-                assert report["ok"], report
-            print(layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, worktree and Git validation passed", flush=True)
+        checkout = Path(temp) / "autocrlf-template"
+        run(["git", "clone", "--no-hardlinks", "-c", "core.autocrlf=true", ROOT, checkout])
+        assert run(["git", "rev-parse", "HEAD"], cwd=checkout).decode().strip() == template_sha
+        assert run(["git", "config", "--get", "core.autocrlf"], cwd=checkout).strip() == b"true"
+        checkout_npmignore = (checkout / ".npmignore").read_bytes()
+        assert b"\r\n" in checkout_npmignore and checkout_npmignore != expected_npmignore, "Regression needs a CRLF checkout and different Git blob bytes"
+        assert checkout_npmignore.replace(b"\r\n", b"\n") == expected_npmignore.replace(b"\r\n", b"\n"), "Checkout must differ only in line endings"
+        for checkout_name, template_root in (("source", ROOT), ("autocrlf", checkout)):
+            for layout, folders in (("root", ["."]), ("mono", ["Core", "RemoteConfig"])):
+                destination = Path(temp) / checkout_name / layout
+                for i, folder in enumerate(folders):
+                    leaf = "fixture" if folder in (".", "Core") else "fixture.remoteconfig"
+                    namespace = "RiseOn.Fixture" if i == 0 else "RiseOn.Fixture.RemoteConfig"
+                    init = ["init", "--root", destination, "--repo", "riseongamestudio/TemplateFixture", "--package", "com.riseon." + leaf,
+                            "--namespace", namespace, "--path", folder, "--description", "Exercises package initialization.",
+                            "--template-root", template_root, "--template-sha", template_sha, "--tooling-sha", pin["commit"], "--apply"]
+                    if i:
+                        init.append("--add-package")
+                    state = json.loads(run(launcher + init))
+                    assert state["state"] == "COMPLETE", state
+                    assert (destination / folder / ".npmignore").read_bytes() == expected_npmignore, "Init must copy package tooling exclusions"
+                    check_standards((destination / "CONTRIBUTING.md").read_text(encoding="utf-8"), pin, args.tooling_root, documents)
+                    for kind in ("lint", "release"):
+                        caller = (destination / ".github/workflows" / (kind + ".yml")).read_text(encoding="utf-8")
+                        assert ".yml@" + pin["commit"] in caller and "tooling-sha: " + pin["commit"] in caller
+                    fixture_meta(destination, folder)
+                for folder in folders:
+                    leaf = "fixture" if folder in (".", "Core") else "fixture.remoteconfig"
+                    namespace = "RiseOn.Fixture.RemoteConfig" if folder == "RemoteConfig" else "RiseOn.Fixture"
+                    rerun = ["init", "--root", destination, "--repo", "riseongamestudio/TemplateFixture", "--package", "com.riseon." + leaf,
+                             "--namespace", namespace, "--path", folder, "--description", "Exercises package initialization.",
+                             "--template-root", template_root, "--template-sha", template_sha, "--tooling-sha", pin["commit"], "--apply"]
+                    assert json.loads(run(launcher + rerun))["state"] == "ALREADY_INITIALIZED"
+                run(["git", "init", "-q"], cwd=destination)
+                run(["git", "add", "--", "."], cwd=destination)
+                # Track generated tooling pairs too: .gitignore must not hide the ref regression.
+                metas = [path.relative_to(destination).as_posix() for path in destination.rglob("*.meta")]
+                run(["git", "add", "--force", "--", *metas], cwd=destination)
+                run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Initialized fixture"], cwd=destination)
+                for source in (["--worktree"], ["--ref", "HEAD"]):
+                    report = json.loads(run(launcher + ["check", "--root", destination, "--all", "--repository", "riseongamestudio/TemplateFixture"] + source))
+                    assert report["ok"], report
+                print(checkout_name + "/" + layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, worktree and Git validation passed", flush=True)
 
 
 if __name__ == "__main__":

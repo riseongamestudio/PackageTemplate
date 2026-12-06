@@ -1,3 +1,4 @@
+# Unity-generated tooling sidecars are optional; keep any already tracked pairs.
 .DS_Store
 .riseon-state/
 .riseon-cache/

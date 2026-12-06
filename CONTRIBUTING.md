@@ -1,12 +1,12 @@
 # Tạo và đóng góp pack RiseOn
 
-Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/standards/release.md).
+Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/release.md).
 
 Tác giả giữ const PascalCase, field private/internal lowerCamelCase, comment tiếng Anh Mỹ và C# BOM + CRLF + không newline cuối. Reviewer giữ API mở rộng có vai trò thật, kiểm điểm lỗi SDK và không chấp nhận fallback che lỗi. Tác giả đổi API/data trực tiếp, ghi migration trong `[Unreleased]` và đề xuất major; API thêm tương thích là minor, bug/docs/bytes là patch. Người sửa UI dùng Utils và lưu ảnh/thao tác; lint không chứng minh UX hay native runtime.
 
 ## Chuẩn bị
 
-Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/access.md) khi thiếu quyền, module hoặc license.
+Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/access.md) khi thiếu quyền, module hoặc license.
 
 Tác giả clone PackageTemplate làm nguồn chỉ đọc, giữ lịch sử Git đầy đủ để init đọc blob tại SHA. Tác giả chạy các lệnh PowerShell dưới đây từ clone template và chọn thư mục đích mới, trống bên ngoài clone. Init không chuyển đổi tại chỗ một clone chứa file placeholder.
 
@@ -87,6 +87,11 @@ Tác giả bổ sung export-ignore dưới đây vào `.gitattributes` do init s
 ```gitattributes
 /.github export-ignore
 /tools export-ignore
+/tools.meta export-ignore
+/CONTRIBUTING.md.meta export-ignore
+/riseon-pack.json.meta export-ignore
+/riseon-tooling.json.meta export-ignore
+/.npmignore export-ignore
 /riseon-pack.json export-ignore
 /riseon-tooling.json export-ignore
 /CONTRIBUTING.md export-ignore
@@ -99,7 +104,7 @@ Tác giả viết README cho người dùng pack, hoàn thiện description, b�
 
 ## Sandbox và kiểm trước commit
 
-Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
+Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
 
 ```powershell
 $checks = Join-Path ([IO.Path]::GetTempPath()) ('riseon-check-' + [guid]::NewGuid())
@@ -111,7 +116,7 @@ python tools/riseon.py sandbox create --output "$checks/odin" --source "$destina
 python tools/riseon.py sandbox check --project "$checks/odin" --targets Editor,Android,iOS --timeout 900
 ```
 
-Người kiểm monorepo thay `--source "$destination"` bằng `--source "$destination/Core" --source "$destination/RemoteConfig"`. Người có SDK cần Unity.Mathematics thêm dependency exact theo recipe. CLI chép source vào LocalPackages; Unity chỉ sinh meta trong bản copy. Tác giả kiểm inventory/diff rồi chép các meta còn thiếu từ đúng package trong LocalPackages về source, giữ GUID đã có và kiểm không trùng giữa pack. Tác giả kiểm cả meta thư mục và tài liệu được xuất; không chép meta của CONTRIBUTING.md, riseon-pack.json, riseon-tooling.json hoặc tools vì các file tooling được loại khỏi package archive. Người chạy không upload sandbox hay SDK có license.
+Người kiểm monorepo thay `--source "$destination"` bằng `--source "$destination/Core" --source "$destination/RemoteConfig"`. Người có SDK cần Unity.Mathematics thêm dependency exact theo recipe. CLI chép source vào LocalPackages; Unity chỉ sinh meta trong bản copy. Tác giả kiểm inventory/diff rồi chép các meta còn thiếu từ đúng package trong LocalPackages về source, giữ GUID đã có và kiểm không trùng giữa pack. Tác giả kiểm cả meta thư mục và tài liệu được xuất; sidecar của CONTRIBUTING.md, riseon-pack.json, riseon-tooling.json, tools/ và con là tùy chọn khi nguồn còn tồn tại. Tác giả giữ mọi sidecar hợp lệ đã có; `.gitignore` chỉ bỏ qua sidecar tooling mới do Unity sinh. Người kiểm vẫn sửa sidecar mồ côi thật thay vì xóa sidecar hợp lệ để làm xanh validator. Người đóng gói dùng `.npmignore` cho npm và export-ignore cho Git để loại cả tooling lẫn sidecar; validator áp cùng policy theo cặp cho source và archive. Người chạy không upload sandbox hay SDK có license.
 
 Tác giả chạy lint không secret và giữ báo cáo ngoài repo:
 
@@ -121,7 +126,7 @@ python tools/riseon.py check --root "$destination" --all --worktree --json-outpu
 
 Người tạo repo Git chạy `git init` tại đích, stage chính xác file đã review và commit theo prefix của repo. Sau commit, tác giả kiểm raw bytes bằng `python tools/riseon.py check --root "$destination" --all --ref HEAD --json-output "$checks/ref.json"`. Người chuẩn bị phát hành kiểm dependency online bằng `--network`; offline pass chưa xác nhận dependency đã served. Skeleton placeholder luôn bị validator chặn; người bảo trì không tag hay phát hành nó.
 
-Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/45feac4f52a3f63e483c3202855e504810ba4ef8/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
+Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
 
 Người bảo trì PackageTemplate dùng CI init root/monorepo với GUID fixture trong thư mục tạm rồi kiểm worktree/Git bằng pin hiện tại trên Windows/Linux. Fixture xác minh hợp đồng tĩnh; bước Unity import/compile với SDK có license vẫn chạy riêng trong sandbox.
 
@@ -150,3 +155,7 @@ python <clone-upm>/tools/riseon/cli.py consumer-check --manifest <manifest.json>
 ```
 
 Tác giả chỉ áp BOM/CRLF/không newline cuối cho `.cs`. Asset YAML Unity phải có newline cuối (LF hoặc CRLF); không chuẩn hóa bằng helper C#. Validator raw tag/archive và CI báo `E_UNITY_YAML_EOF` trước upload khi thiếu newline cuối.
+
+Người bảo trì chuẩn bị pin mới bằng `python <clone-upm>/tools/riseon/cli.py update-tooling --root <repo-pack> --tooling-root <clone-upm> --tooling-sha <40-hex-SHA> --dry-run`, review danh sách file rồi chạy `--apply`. Updater đọc bytes tại Git revision, đồng bộ launcher/pin/caller/input/liên kết CONTRIBUTING và bảo vệ launcher bằng `-text`; người phát hành vẫn kiểm pin công khai sau khi revision UPM được đưa lên remote.
+
+Người kiểm project tích hợp có sẵn dùng `consumer-check --existing-project --allow-local-packages` trên bản chép, giữ profile Odin đã cài và chỉ định `--manifest` khớp project. Evidence phân biệt local/registry và ghi `freshProject: false`; người phát hành vẫn nghiệm thu bằng hai consumer registry mới ở trên.

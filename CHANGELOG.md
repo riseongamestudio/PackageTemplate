@@ -8,7 +8,11 @@ Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đ
 
 ### Sửa
 
-- Bỏ qua `.meta` Unity tạo cho các mục tooling được validator miễn trong repo template. Tooling đã pin chép nguyên `.gitignore` từ revision skeleton được chọn khi init, nên pack mới nhận đủ quy tắc; pack đã có cần tự gộp theo diff.
+- Người bảo trì kiểm init root/monorepo bằng bytes Git blob tại revision skeleton đã chọn, kể cả clean checkout có `core.autocrlf=true`; fixture xác nhận CRLF của working tree không làm sai phép so sánh `.npmignore`.
+
+- Tác giả giữ sidecar tooling hợp lệ theo policy validator thống nhất cho worktree/ref/archive; người đóng gói loại cả nguồn tooling và sidecar qua `.npmignore` hoặc export-ignore. Người bảo trì cập nhật pin tooling cùng launcher/workflow, không phát hành package vì thay đổi chỉ thuộc tooling.
+
+- Tác giả bỏ qua `.meta` Unity mới tạo cho các mục tooling được validator miễn trong repo template và giữ sidecar hợp lệ đã theo dõi. Tooling đã pin chép nguyên `.gitignore` từ revision skeleton được chọn khi init, nên pack mới nhận đủ quy tắc; pack đã có cần tự gộp theo diff.
 - Tác giả dùng mẫu boot khai dependency `com.riseon.bootstrapper` và thêm assembly reference `RiseOn.Bootstrapper` theo CONTRIBUTING, giữ gate `ODIN_INSPECTOR` để hai file mẫu biên dịch trong assembly runtime của pack.
 - Người bảo trì rollout template dùng revision UPM đã public; kiểm mặc định xác minh pin, bundle và reusable workflow qua mạng trước init để chặn SHA chỉ tồn tại local.
 - Tác giả và reviewer theo đường onboarding của template và init tới cùng bộ chuẩn đầy đủ về commit, bố cục/hook component, họ API đối xứng và mô tả package/repo; pin, digest và hai caller dùng revision UPM đã review của P01.
