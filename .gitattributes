@@ -9,3 +9,5 @@
 /.gitignore export-ignore
 /.riseon-cache export-ignore
 /.riseon-state export-ignore
+
+/tools/riseon.py -text
