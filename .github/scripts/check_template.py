@@ -143,17 +143,26 @@ def main():
                 Path(str(cache) + ".meta").write_bytes(b"fileFormatVersion: 2\nguid: 12345678901234567890123456789012\n")
                 ignored = run(["git", "check-ignore", "--", "tools/__pycache__/riseon.pyc", "tools/__pycache__.meta"], cwd=destination)
                 assert len(ignored.splitlines()) == 2, "Both cache and Unity sidecar must be ignored"
+                # Reproduce workspace artifacts that the reusable lint checkout creates.
+                nested = destination / ".upm"
+                nested.mkdir()
+                run(["git", "init", "-q"], cwd=nested)
+                (nested / "tooling.py").write_bytes(b"# unrelated checkout\n")
+                temporary = destination / folders[0] / "Runtime/compiler-cache"
+                temporary.mkdir(parents=True)
+                (temporary / "untracked.cs").write_bytes(b"not package source")
                 for source in (["--worktree"], ["--ref", "HEAD"]):
                     report = json.loads(run(launcher + ["check", "--root", destination, "--all", "--repository", "riseongamestudio/TemplateFixture"] + source))
                     assert report["ok"], report
                 orphan = destination / folders[0] / "Runtime/missing.cs.meta"
                 orphan.write_bytes(b"fileFormatVersion: 2\nguid: 12345678901234567890123456789013\n")
+                run(["git", "add", "--", orphan.relative_to(destination)], cwd=destination)
                 result = subprocess.run(list(map(str, launcher + ["check", "--root", destination, "--all", "--worktree",
                                          "--repository", "riseongamestudio/TemplateFixture"])), capture_output=True, timeout=180)
                 report = json.loads(result.stdout)
                 errors = [d for d in report["diagnostics"] if d["severity"] == "error"]
                 assert result.returncode == 3 and [(d["code"], d["path"]) for d in errors] == [("E_META", orphan.relative_to(destination).as_posix())], report
-                print(checkout_name + "/" + layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, ignored cache, real orphan, worktree and Git validation passed", flush=True)
+                print(checkout_name + "/" + layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, nested checkout, untracked cache, staged orphan, worktree and Git validation passed", flush=True)
 
 
 if __name__ == "__main__":

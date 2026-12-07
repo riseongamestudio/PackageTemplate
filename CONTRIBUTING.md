@@ -1,6 +1,6 @@
 # Tạo và đóng góp pack RiseOn
 
-Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/standards/release.md).
+Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/release.md).
 
 Tác giả giữ const PascalCase, field private/internal lowerCamelCase, comment tiếng Anh Mỹ và C# BOM + CRLF + không newline cuối. Reviewer giữ API mở rộng có vai trò thật, kiểm điểm lỗi SDK và không chấp nhận fallback che lỗi. Tác giả đổi API/data trực tiếp, ghi migration trong `[Unreleased]` và đề xuất major; API thêm tương thích là minor, bug/docs/bytes là patch. Người sửa UI dùng Utils và lưu ảnh/thao tác; lint không chứng minh UX hay native runtime.
 
@@ -10,7 +10,7 @@ Tác giả, reviewer và người chạy tooling/test không đổi cài đặt 
 
 Người viết test có khởi chạy Unity thật truyền `unity=True` cho guard để so thêm EditorPrefs/registry Unity và chọn môi trường không có Editor khác cùng ghi state. Suite dotnet/Git/Add-Type không quy thay đổi session/license/project của Unity đang chạy bên ngoài cho công cụ được kiểm; guard không in nội dung registry có thể chứa credential.
 
-Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/access.md) khi thiếu quyền, module hoặc license.
+Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/access.md) khi thiếu quyền, module hoặc license.
 
 Tác giả clone PackageTemplate làm nguồn chỉ đọc, giữ lịch sử Git đầy đủ để init đọc blob tại SHA. Tác giả chạy các lệnh PowerShell dưới đây từ clone template và chọn thư mục đích mới, trống bên ngoài clone. Init không chuyển đổi tại chỗ một clone chứa file placeholder.
 
@@ -108,7 +108,7 @@ Tác giả viết README cho người dùng pack, hoàn thiện description, b�
 
 ## Sandbox và kiểm trước commit
 
-Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
+Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
 
 ```powershell
 $checks = Join-Path ([IO.Path]::GetTempPath()) ('riseon-check-' + [guid]::NewGuid())
@@ -130,7 +130,7 @@ python -B tools/riseon.py check --root "$destination" --all --worktree --json-ou
 
 Người tạo repo Git chạy `git init` tại đích, stage chính xác file đã review và commit theo prefix của repo. Sau commit, tác giả kiểm raw bytes bằng `python -B tools/riseon.py check --root "$destination" --all --ref HEAD --json-output "$checks/ref.json"`. Người chuẩn bị phát hành kiểm dependency online bằng `--network`; offline pass chưa xác nhận dependency đã served. Skeleton placeholder luôn bị validator chặn; người bảo trì không tag hay phát hành nó.
 
-Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/cb7f19d50bbe405bcd327f7a64a728bd17252459/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
+Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
 
 Người bảo trì PackageTemplate dùng CI init root/monorepo với GUID fixture trong thư mục tạm rồi kiểm worktree/Git bằng pin hiện tại trên Windows/Linux. Fixture xác minh hợp đồng tĩnh; bước Unity import/compile với SDK có license vẫn chạy riêng trong sandbox.
 
@@ -159,6 +159,8 @@ python <clone-upm>/tools/riseon/cli.py consumer-check --manifest <manifest.json>
 ```
 
 Tác giả chỉ áp BOM/CRLF/không newline cuối cho `.cs`. Asset YAML Unity phải có newline cuối (LF hoặc CRLF); không chuẩn hóa bằng helper C#. Validator raw tag/archive và CI báo `E_UNITY_YAML_EOF` trước upload khi thiếu newline cuối.
+
+Tác giả dùng `git add` cho nguồn mới trước khi kiểm worktree, tạo sandbox hoặc fingerprint/build analyzer. Trong Git, index xác định file thuộc pack và tooling đọc bytes hiện tại; checkout tooling/cache/thư mục tạm chưa track không thuộc nguồn. Fixture Template kiểm cả pack ở gốc và monorepo với checkout lồng, cache chưa track và sidecar mồ côi đã stage; CI Template và reusable pack lint là hai cổng riêng.
 
 Người bảo trì chuẩn bị pin mới bằng `python <clone-upm>/tools/riseon/cli.py update-tooling --root <repo-pack> --tooling-root <clone-upm> --tooling-sha <40-hex-SHA> --dry-run`, review danh sách file rồi chạy `--apply`. Updater đọc bytes tại Git revision, đồng bộ launcher/pin/caller/input/liên kết CONTRIBUTING và bảo vệ launcher bằng `-text`; người phát hành vẫn kiểm pin công khai sau khi revision UPM được đưa lên remote.
 
