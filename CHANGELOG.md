@@ -8,6 +8,10 @@ Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đ
 
 ### Sửa
 
+- Người bảo trì dùng tooling chép đầy đủ SDK Odin được chỉ định dù SDK hoặc DLL bị Git ignore; hướng dẫn sandbox mô tả đúng phạm vi gate no-Odin. Người tạo pack giữ snapshot package theo policy Git và kiểm an toàn nguồn. Không phát hành version package cho cập nhật pin tooling này.
+
+- Người bảo trì dùng tooling đã sửa E_META giả của cache bị Git ignore và diagnostic compiler giả từ log Unity ILPP. Fixture init root/monorepo kiểm cache kèm sidecar vẫn xanh, sidecar mồ côi không bị ignore vẫn đỏ. Không phát hành version package cho thay đổi tooling này.
+
 - Người bảo trì kiểm init root/monorepo bằng bytes Git blob tại revision skeleton đã chọn, kể cả clean checkout có `core.autocrlf=true`; fixture xác nhận CRLF của working tree không làm sai phép so sánh `.npmignore`.
 
 - Tác giả giữ sidecar tooling hợp lệ theo policy validator thống nhất cho worktree/ref/archive; người đóng gói loại cả nguồn tooling và sidecar qua `.npmignore` hoặc export-ignore. Người bảo trì cập nhật pin tooling cùng launcher/workflow, không phát hành package vì thay đổi chỉ thuộc tooling.

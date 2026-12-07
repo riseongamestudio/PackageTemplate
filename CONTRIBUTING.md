@@ -1,12 +1,12 @@
 # Tạo và đóng góp pack RiseOn
 
-Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/release.md).
+Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/standards/release.md).
 
 Tác giả giữ const PascalCase, field private/internal lowerCamelCase, comment tiếng Anh Mỹ và C# BOM + CRLF + không newline cuối. Reviewer giữ API mở rộng có vai trò thật, kiểm điểm lỗi SDK và không chấp nhận fallback che lỗi. Tác giả đổi API/data trực tiếp, ghi migration trong `[Unreleased]` và đề xuất major; API thêm tương thích là minor, bug/docs/bytes là patch. Người sửa UI dùng Utils và lưu ảnh/thao tác; lint không chứng minh UX hay native runtime.
 
 ## Chuẩn bị
 
-Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/access.md) khi thiếu quyền, module hoặc license.
+Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/access.md) khi thiếu quyền, module hoặc license.
 
 Tác giả clone PackageTemplate làm nguồn chỉ đọc, giữ lịch sử Git đầy đủ để init đọc blob tại SHA. Tác giả chạy các lệnh PowerShell dưới đây từ clone template và chọn thư mục đích mới, trống bên ngoài clone. Init không chuyển đổi tại chỗ một clone chứa file placeholder.
 
@@ -14,7 +14,7 @@ Tác giả clone PackageTemplate làm nguồn chỉ đọc, giữ lịch sử Gi
 $source = (Get-Location).Path
 $templateSha = git rev-parse HEAD
 $toolingSha = (Get-Content -Raw riseon-tooling.json | ConvertFrom-Json).commit
-$bundle = python tools/riseon.py bootstrap | ConvertFrom-Json
+$bundle = python -B tools/riseon.py bootstrap | ConvertFrom-Json
 python -m pip install -r $bundle.requirements
 $destination = Join-Path (Split-Path $source -Parent) 'Studio Toolkit'
 ```
@@ -30,7 +30,7 @@ $probe = Join-Path ([IO.Path]::GetTempPath()) ('riseon-bootstrap-' + [guid]::New
 New-Item -ItemType Directory -Path "$probe/tools" | Out-Null
 Copy-Item -LiteralPath tools/riseon.py -Destination "$probe/tools/riseon.py"
 Copy-Item -LiteralPath riseon-tooling.json -Destination "$probe/riseon-tooling.json"
-python "$probe/tools/riseon.py" bootstrap
+python -B "$probe/tools/riseon.py" bootstrap
 if ($LASTEXITCODE -ne 0) { throw 'Pinned tooling bootstrap failed; integration is incomplete.' }
 $pin = Get-Content -Raw riseon-tooling.json | ConvertFrom-Json
 $remote = "https://raw.githubusercontent.com/$($pin.repository)/$($pin.commit)"
@@ -46,8 +46,8 @@ Người tích hợp giữ output bootstrap và kết quả liên kết cùng SH
 Tác giả chọn repo độc lập với ID package và namespace. Ví dụ repo `StudioToolkit`, package `com.riseon.widget`, namespace `RiseOn.Widget`:
 
 ```powershell
-python tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioToolkit --package com.riseon.widget --namespace RiseOn.Widget --path . --description 'Reusable widget controls for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --dry-run
-python tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioToolkit --package com.riseon.widget --namespace RiseOn.Widget --path . --description 'Reusable widget controls for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --apply
+python -B tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioToolkit --package com.riseon.widget --namespace RiseOn.Widget --path . --description 'Reusable widget controls for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --dry-run
+python -B tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioToolkit --package com.riseon.widget --namespace RiseOn.Widget --path . --description 'Reusable widget controls for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --apply
 ```
 
 ## Repo nhiều pack
@@ -56,10 +56,10 @@ Tác giả chọn một đích trống khác cho monorepo và thêm từng packa
 
 ```powershell
 $destination = Join-Path (Split-Path $source -Parent) 'Studio Firebase'
-python tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --description 'Firebase initialization for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --dry-run
-python tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --description 'Firebase initialization for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --apply
-python tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --description 'Remote configuration for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --add-package --dry-run
-python tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --description 'Remote configuration for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --add-package --apply
+python -B tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --description 'Firebase initialization for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --dry-run
+python -B tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --description 'Firebase initialization for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --apply
+python -B tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --description 'Remote configuration for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --add-package --dry-run
+python -B tools/riseon.py init --root "$destination" --repo riseongamestudio/StudioFirebase --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --description 'Remote configuration for Unity' --template-root "$source" --template-sha $templateSha --tooling-sha $toolingSha --add-package --apply
 ```
 
 Tác giả kiểm Core có Git URL `https://github.com/riseongamestudio/StudioFirebase.git?path=/Core`, repository.directory `Core` và documentationUrl tag `com.riseon.firebase/1.0.0/Core/README.md`. RemoteConfig dùng cùng repo, directory `RemoteConfig` và tag `com.riseon.firebase.remoteconfig/1.0.0/RemoteConfig/README.md`. Tác giả khai dependency Core trong RemoteConfig nếu code thật cần; package ID không suy từ tên repo. Người dùng cài Git URL không thêm tag version.
@@ -104,16 +104,16 @@ Tác giả viết README cho người dùng pack, hoàn thiện description, b�
 
 ## Sandbox và kiểm trước commit
 
-Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
+Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
 
 ```powershell
 $checks = Join-Path ([IO.Path]::GetTempPath()) ('riseon-check-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $checks | Out-Null
 $unity = 'C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe'
-python tools/riseon.py sandbox create --output "$checks/no-odin" --source "$destination" --profile no-odin --unity "$unity" --timeout 900
-python tools/riseon.py sandbox check --project "$checks/no-odin" --timeout 900
-python tools/riseon.py sandbox create --output "$checks/odin" --source "$destination" --profile odin --odin-source 'C:/licensed/Sirenix' --unity "$unity" --timeout 900
-python tools/riseon.py sandbox check --project "$checks/odin" --targets Editor,Android,iOS --timeout 900
+python -B tools/riseon.py sandbox create --output "$checks/no-odin" --source "$destination" --profile no-odin --unity "$unity" --timeout 900
+python -B tools/riseon.py sandbox check --project "$checks/no-odin" --timeout 900
+python -B tools/riseon.py sandbox create --output "$checks/odin" --source "$destination" --profile odin --odin-source 'C:/licensed/Sirenix' --unity "$unity" --timeout 900
+python -B tools/riseon.py sandbox check --project "$checks/odin" --targets Editor,Android,iOS --timeout 900
 ```
 
 Người kiểm monorepo thay `--source "$destination"` bằng `--source "$destination/Core" --source "$destination/RemoteConfig"`. Người có SDK cần Unity.Mathematics thêm dependency exact theo recipe. CLI chép source vào LocalPackages; Unity chỉ sinh meta trong bản copy. Tác giả kiểm inventory/diff rồi chép các meta còn thiếu từ đúng package trong LocalPackages về source, giữ GUID đã có và kiểm không trùng giữa pack. Tác giả kiểm cả meta thư mục và tài liệu được xuất; sidecar của CONTRIBUTING.md, riseon-pack.json, riseon-tooling.json, tools/ và con là tùy chọn khi nguồn còn tồn tại. Tác giả giữ mọi sidecar hợp lệ đã có; `.gitignore` chỉ bỏ qua sidecar tooling mới do Unity sinh. Người kiểm vẫn sửa sidecar mồ côi thật thay vì xóa sidecar hợp lệ để làm xanh validator. Người đóng gói dùng `.npmignore` cho npm và export-ignore cho Git để loại cả tooling lẫn sidecar; validator áp cùng policy theo cặp cho source và archive. Người chạy không upload sandbox hay SDK có license.
@@ -121,12 +121,12 @@ Người kiểm monorepo thay `--source "$destination"` bằng `--source "$desti
 Tác giả chạy lint không secret và giữ báo cáo ngoài repo:
 
 ```powershell
-python tools/riseon.py check --root "$destination" --all --worktree --json-output "$checks/worktree.json"
+python -B tools/riseon.py check --root "$destination" --all --worktree --json-output "$checks/worktree.json"
 ```
 
-Người tạo repo Git chạy `git init` tại đích, stage chính xác file đã review và commit theo prefix của repo. Sau commit, tác giả kiểm raw bytes bằng `python tools/riseon.py check --root "$destination" --all --ref HEAD --json-output "$checks/ref.json"`. Người chuẩn bị phát hành kiểm dependency online bằng `--network`; offline pass chưa xác nhận dependency đã served. Skeleton placeholder luôn bị validator chặn; người bảo trì không tag hay phát hành nó.
+Người tạo repo Git chạy `git init` tại đích, stage chính xác file đã review và commit theo prefix của repo. Sau commit, tác giả kiểm raw bytes bằng `python -B tools/riseon.py check --root "$destination" --all --ref HEAD --json-output "$checks/ref.json"`. Người chuẩn bị phát hành kiểm dependency online bằng `--network`; offline pass chưa xác nhận dependency đã served. Skeleton placeholder luôn bị validator chặn; người bảo trì không tag hay phát hành nó.
 
-Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/a7d0a0a8dcaee38136a068e6699a4168cc6dea4c/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
+Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/d08cdf61360bf59230d9ca0523233fc451483129/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
 
 Người bảo trì PackageTemplate dùng CI init root/monorepo với GUID fixture trong thư mục tạm rồi kiểm worktree/Git bằng pin hiện tại trên Windows/Linux. Fixture xác minh hợp đồng tĩnh; bước Unity import/compile với SDK có license vẫn chạy riêng trong sandbox.
 

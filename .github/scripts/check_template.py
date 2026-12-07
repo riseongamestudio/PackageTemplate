@@ -130,10 +130,24 @@ def main():
                 metas = [path.relative_to(destination).as_posix() for path in destination.rglob("*.meta")]
                 run(["git", "add", "--force", "--", *metas], cwd=destination)
                 run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Initialized fixture"], cwd=destination)
+                # Simulate Python cache imported by Unity after the source commit.
+                cache = destination / "tools/__pycache__"
+                cache.mkdir(parents=True)
+                (cache / "riseon.pyc").write_bytes(b"fixture bytecode")
+                Path(str(cache) + ".meta").write_bytes(b"fileFormatVersion: 2\nguid: 12345678901234567890123456789012\n")
+                ignored = run(["git", "check-ignore", "--", "tools/__pycache__/riseon.pyc", "tools/__pycache__.meta"], cwd=destination)
+                assert len(ignored.splitlines()) == 2, "Both cache and Unity sidecar must be ignored"
                 for source in (["--worktree"], ["--ref", "HEAD"]):
                     report = json.loads(run(launcher + ["check", "--root", destination, "--all", "--repository", "riseongamestudio/TemplateFixture"] + source))
                     assert report["ok"], report
-                print(checkout_name + "/" + layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, worktree and Git validation passed", flush=True)
+                orphan = destination / folders[0] / "Runtime/missing.cs.meta"
+                orphan.write_bytes(b"fileFormatVersion: 2\nguid: 12345678901234567890123456789013\n")
+                result = subprocess.run(list(map(str, launcher + ["check", "--root", destination, "--all", "--worktree",
+                                         "--repository", "riseongamestudio/TemplateFixture"])), capture_output=True, timeout=180)
+                report = json.loads(result.stdout)
+                errors = [d for d in report["diagnostics"] if d["severity"] == "error"]
+                assert result.returncode == 3 and [(d["code"], d["path"]) for d in errors] == [("E_META", orphan.relative_to(destination).as_posix())], report
+                print(checkout_name + "/" + layout + ": init, pinned standards and callers, GUID fixtures, idempotent rerun, ignored cache, real orphan, worktree and Git validation passed", flush=True)
 
 
 if __name__ == "__main__":

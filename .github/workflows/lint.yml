@@ -8,9 +8,9 @@ permissions:
 jobs:
   lint:
     if: github.repository != 'riseongamestudio/PackageTemplate'
-    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@a7d0a0a8dcaee38136a068e6699a4168cc6dea4c
+    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@d08cdf61360bf59230d9ca0523233fc451483129
     with:
-      tooling-sha: a7d0a0a8dcaee38136a068e6699a4168cc6dea4c
+      tooling-sha: d08cdf61360bf59230d9ca0523233fc451483129
   template:
     if: github.repository == 'riseongamestudio/PackageTemplate'
     strategy:
