@@ -60,6 +60,12 @@ def check_standards(contributing, pin, tooling_root, documents):
     for phrase in ("Mặc định không thêm dòng `Co-Authored-By`", "Chỉ dẫn trực tiếp", "trailer cụ thể"):
         assert phrase in entry, "Commit standard is incomplete: " + phrase
     code = documents["docs/standards/code.md"]
+    # Generated pack entries link to canonical standards; the template's own
+    # contribution guide carries the additional author/reviewer instructions.
+    for document in (code, (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8-sig")):
+        for phrase in ("HKCU\\Environment", "profile shell", "/etc/paths.d", "EditorPrefs/registry",
+                       "git config --global", "dotnet_env", "guard_user_wide_state"):
+            assert phrase in document, "Account settings policy is incomplete: " + phrase
     for phrase in ("Runtime/", "interface", "base abstract", "Concretes/", "SetupEditor", "Reset",
                    "`virtual`", "protected virtual", "`protected`", "đối xứng",
                    "UpcaseFirst", "DowncaseFirst", "UpcaseLast", "DowncaseLast"):
