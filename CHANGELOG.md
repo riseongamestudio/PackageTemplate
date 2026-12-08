@@ -6,7 +6,21 @@ Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đ
 
 ## [Unreleased]
 
+- Tác giả không dùng `dotnet test` để chạy console contract kể cả khi project cài Test SDK/adapter; coverage VSTest yêu cầu OutputType không khai hoặc là Library.
+
+- Tác giả dùng `dotnet run` cho console contract; lint/prepush chỉ tính `dotnet test` khi project khai test SDK và framework/adapter VSTest được hỗ trợ. Command exit 0 nhưng không chạy `Main` không còn cấp coverage giả.
+
+- Tác giả không tính help/list-only hoặc project path động là test đã chạy; hợp đồng analyzer theo parser CLI và giữ đường report của reusable workflow.
+
+- Tác giả khai test bằng lệnh thực thi trực tiếp khi script không có hợp đồng tĩnh; nội dung trong docstring hay nhánh không chạy không tính coverage.
+
+- Người bảo trì giữ diagnostics của mọi lượt prepush và kiểm đủ command/job/ref/OS trước khi phát hành; hướng dẫn nêu ranh giới bằng chứng của phiên native.
+
+- Người bảo trì giữ mọi liên kết standards cùng immutable tooling pin; hướng dẫn prepush và module mới nằm đầy đủ inline. Prepush bắt buộc ba lượt mỗi OS và môi trường riêng từng job.
+
 ### Sửa
+
+- Tác giả và người phát hành đọc quy ước module tùy chọn/pack riêng, nối mọi test/contract vào CI và chạy prepush trên đủ OS trước push; trạng thái phát hành hoàn tất yêu cầu CI xanh tại SHA tag trên cả tag/main. Thay đổi hướng dẫn không phát hành version package mới.
 
 - Người bảo trì dùng tooling chép đầy đủ SDK Odin được chỉ định dù SDK hoặc DLL bị Git ignore; hướng dẫn sandbox mô tả đúng phạm vi gate no-Odin. Người tạo pack giữ snapshot package theo policy Git và kiểm an toàn nguồn. Không phát hành version package cho cập nhật pin tooling này.
 

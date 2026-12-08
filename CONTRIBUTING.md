@@ -1,6 +1,6 @@
 # Tạo và đóng góp pack RiseOn
 
-Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/release.md).
+Tác giả và reviewer đọc bộ luật **revision 1** tại [UPM CONTRIBUTING](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/CONTRIBUTING.md), [code](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/standards/code.md), [Editor UI](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/standards/editor-ui.md), [tài liệu](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/standards/documentation.md) và [phát hành](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/standards/release.md).
 
 Tác giả giữ const PascalCase, field private/internal lowerCamelCase, comment tiếng Anh Mỹ và C# BOM + CRLF + không newline cuối. Reviewer giữ API mở rộng có vai trò thật, kiểm điểm lỗi SDK và không chấp nhận fallback che lỗi. Tác giả đổi API/data trực tiếp, ghi migration trong `[Unreleased]` và đề xuất major; API thêm tương thích là minor, bug/docs/bytes là patch. Người sửa UI dùng Utils và lưu ảnh/thao tác; lint không chứng minh UX hay native runtime.
 
@@ -10,7 +10,31 @@ Tác giả, reviewer và người chạy tooling/test không đổi cài đặt 
 
 Người viết test có khởi chạy Unity thật truyền `unity=True` cho guard để so thêm EditorPrefs/registry Unity và chọn môi trường không có Editor khác cùng ghi state. Suite dotnet/Git/Add-Type không quy thay đổi session/license/project của Unity đang chạy bên ngoài cho công cụ được kiểm; guard không in nội dung registry có thể chứa credential.
 
-Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/access.md) khi thiếu quyền, module hoặc license.
+Người bảo trì giữ diagnostics của mọi lượt prepush, gồm native exit/stdout/stderr và dấu mốc job/command/cleanup; không loại lượt hỏng chỉ vì chạy lại xanh. Với tooling đã hỗ trợ giao thức phiên, evidence chứa mã phiên và checksum payload; cổng kiểm đủ command theo thứ tự cùng workflow/job/matrix/ref/OS. Người phát hành dùng revision UPM đã public rồi đồng bộ pin/caller/launcher và mọi liên kết standards bằng quy trình cập nhật pin.
+
+Tác giả khai lệnh test trực tiếp trong workflow khi script có control flow hoặc lệnh động. Coverage tĩnh chỉ nhận command shell không điều kiện và subprocess Python có argv/cwd literal, có truyền lỗi; docstring, comment và function chưa gọi không chứng minh test đã chạy.
+
+Tác giả chạy console contract bằng `dotnet run --project <literal.csproj>` để thực thi assertion trong `Main`. `dotnet test <literal.csproj>` chỉ cấp coverage cho project VSTest không khai OutputType hoặc khai Library, có `Sdk="Microsoft.NET.Sdk"`, `Microsoft.NET.Test.Sdk` và cặp framework/adapter NUnit + NUnit3TestAdapter, xunit + xunit.runner.visualstudio hoặc MSTest.TestFramework + MSTest.TestAdapter khai trực tiếp, vô điều kiện. `IsTestProject=true` riêng lẻ hay exit 0 không chứng minh test đã chạy. Project dùng imported props/targets, custom SDK, điều kiện MSBuild, asset exclusion hay cấu hình MTP chưa có adapter bị từ chối coverage; tác giả dùng command thực thi được hỗ trợ thay vì suy từ tên thư mục. Cùng quy tắc áp dụng cho command trực tiếp, script shell và subprocess Python.
+
+Parser argument hỗ trợ configuration/framework/runtime/verbosity/architecture/OS và no-build/no-restore. Option khác hoặc application arguments cần adapter, không suy từ tên project. Analyzer dùng parser CLI canonical, gồm package được chọn và đường report `"$RUNNER_TEMP/<tên>"` có quote; help/list-only không tính là chạy test.
+
+Người chạy chỉ nhận `PREPUSH_VERIFIED` sau ba lượt đầy đủ trên mỗi OS tại cùng SHA; từng lượt dùng checkout, venv, thư mục tạm và bản chép cache riêng cho từng job/matrix/ref. Các step trong cùng job dùng chung output. Cổng giữ env analyzer của CI, gồm `RISEON_ANALYZER_DOTNET`; một lượt đỏ hoặc thiếu job đều chặn. Điều kiện `steps.if` được đánh giá theo OS/matrix/ref như lúc lập inventory; step false không chạy và không tính coverage, điều kiện chưa có adapter làm lint dừng.
+
+Tác giả và người phát hành bắt buộc chạy `python <clone-upm>/tools/riseon/cli.py prepush --root <repo-pack> --tag <tag-du-kien>` cho chính SHA đã commit trước push. Lệnh đọc mọi workflow/job/matrix, cả reusable UPM theo pin; chạy Windows local, macOS/Linux trên host khai riêng trong `~/.riseon/prepush.json` hoặc biến `RISEON_PREPUSH_CONFIG` trỏ file ngoài repo. File schema 1 có map `hosts` theo `windows`, `macos`, `linux`; mỗi host khai `python`, tùy chọn `path`, `env`, `nugetCache`, `timeout`; host xa khai argv `transport` cho SSH hoặc WSL. Linux offline khai `pipArgs: ["--no-index", "--find-links", "/path/to/wheels"]`. Tác giả không commit địa chỉ máy/key/config. Xem cấu trúc đầy đủ trong runbook prepush.
+
+Tác giả khai lệnh local tương đương trong từng bước `run` hoặc script được gọi; job không có adapter, thiếu host hay bất kỳ OS đỏ đều chặn. Mọi project test/contract trong repo, kể cả `Tests~` và `Generator~/Tests`, phải được workflow push thực thi bằng `dotnet run --project` hoặc `dotnet test`; restore/build không tính là test. Prepush chạy các command này và lưu thời gian/bằng chứng đúng SHA trong Git directory. `release` và `--resume` kiểm lại trước tag/push. Người phát hành chỉ nhận `SERVED_VERIFIED` khi phân phối đúng bytes và mọi workflow push tag/main tại SHA tag đã completed + success hoặc skipped hợp lệ; CI đỏ/API lỗi không thành pass, còn chạy trả exit 6 để resume.
+
+## Module tùy chọn và pack riêng
+
+Tác giả đặt phần mở rộng thành module trong pack chính khi đủ cả ba điều kiện: chỉ cần có một pack RiseOn khác để bật và có pack đó đồng nghĩa với muốn tính năng; chưa cấu hình thì không làm gì; không kéo SDK bên thứ ba hoặc native. Module có asmdef riêng tham chiếu pack kia, `versionDefines` giới hạn major hỗ trợ và `defineConstraints`; `package.json` của pack chính không khai pack kia. Lõi không rải `#if`; module cắm vào điểm mở rộng của chính pack chính.
+
+Tác giả đặt field module trong settings asset của pack chính, dùng kiểu do pack chính sở hữu để gỡ/cài lại pack kia không mất cấu hình. Trang settings của pack chính luôn hiện mục đó cạnh setting liên quan, không có trang module riêng. Thiếu pack thì mục mờ, ghi package/version cần có và nút Install theo mẫu PackAdapters của Utils như Ads mediation; sai major thì cảnh báo trong Issues, không tắt lặng lẽ. CI compile/test cả khi có lẫn khi không có pack kia.
+
+Tác giả tạo pack riêng khi thiếu một trong ba điều kiện trên. Nếu pack chính cần nhà cung cấp để làm nhiệm vụ, như Ads mediation hoặc Analytics provider, trang chính liệt kê provider qua PackAdapters kèm Install/Update/Uninstall. Nếu pack chính hoạt động đầy đủ một mình, như Data với Data.Cloud hoặc Achievement với Achievement.Cloud, pack chính không chứa tên, gợi ý cài hay tham chiếu đến pack mở rộng; pack mở rộng có trang settings riêng. README gốc monorepo vẫn liệt kê package có trong repo.
+
+Reviewer tham khảo asmdef InputChecks của Debug cho versionDefines, MediationListDrawer của Ads và PackAdapters của Utils cho UI. Reviewer kiểm manifest/code/asmdef/settings/README theo quy ước module; lint báo `E_OPTIONAL_DEPENDENCY` khi dependency RiseOn đồng thời là điều kiện presence-gated của module.
+
+Tác giả cài Git, Python 3.11+, Unity Hub và Unity 6000.3.19f1 với Android/iOS modules, license Unity hợp lệ. Người chạy profile Odin cung cấp SDK Odin hợp lệ có license. Người phát hành cần quyền repo/Actions; người bảo trì registry duyệt ownership trong sources trước khi index. Người dùng đọc [phân quyền](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/access.md) khi thiếu quyền, module hoặc license.
 
 Tác giả clone PackageTemplate làm nguồn chỉ đọc, giữ lịch sử Git đầy đủ để init đọc blob tại SHA. Tác giả chạy các lệnh PowerShell dưới đây từ clone template và chọn thư mục đích mới, trống bên ngoài clone. Init không chuyển đổi tại chỗ một clone chứa file placeholder.
 
@@ -108,7 +132,7 @@ Tác giả viết README cho người dùng pack, hoàn thiện description, b�
 
 ## Sandbox và kiểm trước commit
 
-Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
+Người kiểm dùng [recipe công khai](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/sandbox.md), chọn output chưa tồn tại ngoài repo và chạy timeout hữu hạn. Người dùng Windows có thể đặt `$checks` dưới thư mục tạm của hệ thống:
 
 ```powershell
 $checks = Join-Path ([IO.Path]::GetTempPath()) ('riseon-check-' + [guid]::NewGuid())
@@ -130,7 +154,7 @@ python -B tools/riseon.py check --root "$destination" --all --worktree --json-ou
 
 Người tạo repo Git chạy `git init` tại đích, stage chính xác file đã review và commit theo prefix của repo. Sau commit, tác giả kiểm raw bytes bằng `python -B tools/riseon.py check --root "$destination" --all --ref HEAD --json-output "$checks/ref.json"`. Người chuẩn bị phát hành kiểm dependency online bằng `--network`; offline pass chưa xác nhận dependency đã served. Skeleton placeholder luôn bị validator chặn; người bảo trì không tag hay phát hành nó.
 
-Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/03ec0b0559f2f6798a8b960cd391ce519b5f9226/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
+Người phát hành theo [runbook chung](https://github.com/riseongamestudio/upm/blob/cabc3cac2aa20b2f6d66ac5f43e0bc51ca1e6bc2/docs/standards/release.md), duyệt semver và dependency trước tag. Một pack ở gốc dùng `v<version>`; mono dùng `<package-id>/<version>`, mỗi lần push một tag. Người phát hành xác nhận asset, Index và served receipt; người triển khai skeleton chỉ cập nhật `[Unreleased]`, không tăng manifest version hay trỏ docs tới tag chưa có.
 
 Người bảo trì PackageTemplate dùng CI init root/monorepo với GUID fixture trong thư mục tạm rồi kiểm worktree/Git bằng pin hiện tại trên Windows/Linux. Fixture xác minh hợp đồng tĩnh; bước Unity import/compile với SDK có license vẫn chạy riêng trong sandbox.
 
