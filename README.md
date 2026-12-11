@@ -44,7 +44,7 @@ Git URL installation is also supported:
 https://github.com/riseongamestudio/PackageName.git
 ```
 
-For local development use `"com.riseon.packagename": "file:D:/clones/PackageTemplate"`. Keep registry dependencies in the project manifest when installing by Git URL or by a local file.
+For local development use `"com.riseon.packagename": "file:D:/path/to/PackageName"`. Keep registry dependencies in the project manifest when installing by Git URL or by a local file.
 
 ## Overview
 
