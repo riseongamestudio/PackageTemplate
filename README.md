@@ -1,108 +1,70 @@
 # RiseOn.PackageName
 
-<!-- Tác giả tạo pack đọc https://github.com/riseongamestudio/PackageTemplate/blob/main/CONTRIBUTING.md. -->
+<!-- Read CONTRIBUTING.md before creating a package. -->
 
-<!-- Hai, ba câu cho dev dùng pack: pack làm gì, dùng trong trường hợp nào. -->
+Describe what the package does and when developers should use it.
 
 Package `com.riseon.packagename`, namespace `RiseOn.PackageName`.
 
-## Mục lục
+## Contents
 
-- [Yêu cầu](#yêu-cầu)
-- [Cài đặt](#cài-đặt)
-- [Tổng quan](#tổng-quan)
-- [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
-- [Thành phần](#thành-phần)
-- [Lịch sử thay đổi](#lịch-sử-thay-đổi)
-- [Giấy phép](#giấy-phép)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Overview](#overview)
+- [Quick start](#quick-start)
+- [Components](#components)
+- [Change log](#change-log)
+- [License](#license)
 
-## Yêu cầu
+## Requirements
 
-| Phụ thuộc | Cách có | Dùng cho |
+| Dependency | How to provide it | Purpose |
 |---|---|---|
-| Unity 6000.3 | | Bản đang dùng để phát triển |
-| [Odin Inspector](https://odininspector.com) | Cài tay từ Asset Store | Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó để cài đặt như nhau |
+| Unity 6000.3 | Install the editor version used by the package | Package development |
+| Odin Inspector | Install the licensed SDK from the Asset Store before opening Unity | Required by every RiseOn package; the Requirements assembly reports a clear error when it is absent |
 
-Odin không có trên UPM nên phải cài vào project trước. Thiếu Odin thì project báo một
-lỗi từ `RiseOn.PackageName.Requirements`.
+Every runtime and editor assembly must retain its `ODIN_INSPECTOR` define constraint. Only `Editor/Requirements` is allowed to compile without that define so a project receives the diagnostic instead of a hidden fallback.
 
-<!--
-Mỗi gói trong `dependencies` của package.json một hàng, cùng version, cột "Cách có" ghi "Tự cài theo
-`package.json`", thêm nơi lấy (", từ OpenUPM", ", từ registry RiseOn"...) khi gói cần một registry hay scope
-ngoài `com.riseon` và Unity Registry.
-Có hàng "Tự cài" như vậy, trừ khi mọi hàng đó là module có sẵn của Unity, thì đoạn dưới bảng mở đầu bằng: "Tự cài"
-là Package Manager tự lấy theo version từ Unity Registry và các registry khai trong manifest, cả khi cài pack bằng
-git URL.
-Mọi pack RiseOn đều cần Odin, kể cả pack không dùng nó, để khỏi phải xét asmdef nào phụ thuộc Odin: mọi asmdef thêm
-sau (Editor, từng nền tảng...) cũng thêm `ODIN_INSPECTOR` vào `defineConstraints`, giữ các constraint khác như
-`UNITY_EDITOR`; chỉ `Editor/Requirements/` không có. Thiếu một chỗ thì assembly đó vẫn compile khi project không có
-Odin; nếu nó dùng Sirenix hoặc tham chiếu assembly đã gate thì báo lỗi CS0246. Pack không dùng Odin vẫn giữ hàng
-Odin, cột "Dùng cho" ghi "Pack không dùng Odin, nhưng mọi pack RiseOn đều cần nó, để cài đặt như nhau".
--->
+## Installation
 
-## Cài đặt
-
-**Registry RiseOn** (khuyên dùng): thêm registry RiseOn với scope `com.riseon` vào
-`Packages/manifest.json`, rồi thêm package:
+Add the RiseOn registry with scope `com.riseon` to `Packages/manifest.json`, then add:
 
 <!-- riseon:self-install -->
 ```json
 {
-  "scopedRegistries": [
-    {
-      "name": "RiseOn",
-      "url": "https://upm.riseongamestudio.com",
-      "scopes": ["com.riseon"]
-    }
-  ],
-  "dependencies": {
-    "com.riseon.packagename": "1.0.0"
-  }
+  "scopedRegistries": [{"name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"]}],
+  "dependencies": {"com.riseon.packagename": "1.0.0"}
 }
 ```
 <!-- /riseon:self-install -->
 
-<!-- Phụ thuộc lấy từ registry khác (OpenUPM...) thì thêm registry đó với scope của nó vào ví dụ trên. -->
+Git URL installation is also supported:
 
-**Git URL**: *Package Manager → + → Add package from git URL*:
-
-```
+```text
 https://github.com/riseongamestudio/PackageName.git
 ```
 
-<!--
-Có phụ thuộc thì câu trên mở đầu bằng "phụ thuộc vẫn lấy theo version từ registry", vì Package Manager
-lấy phụ thuộc của gói cài bằng git URL từ Unity Registry và các registry khai trong manifest như mọi gói khác:
-- có gói từ registry khác (OpenUPM...): nói manifest cần registry đó như ví dụ trên;
-- có gói com.riseon: liệt kê cả gói gián tiếp, theo thứ tự cài, "lấy từ registry RiseOn, hoặc cài bằng git URL
-  trước theo thứ tự này";
-- có SDK chỉ ở registry RiseOn (Firebase, AppsFlyer): nói manifest cần đủ các registry như ví dụ trên.
--->
+For local development use `"com.riseon.packagename": "file:D:/clones/PackageTemplate"`. Keep registry dependencies in the project manifest when installing by Git URL or by a local file.
 
-**Thư mục local**: `"com.riseon.packagename": "file:D:/path/to/PackageName"`.
+## Overview
 
-## Tổng quan
+Describe the public runtime and editor components here. Keep this section limited to the current implementation.
 
-<!-- Các phần của pack và việc của từng phần; những interface, lớp mà code bên ngoài dùng tới. -->
+## Quick start
 
-## Hướng dẫn nhanh
+Document the shortest working integration path here. Include a compiling example and the expected result.
 
-<!-- Các bước ngắn nhất để dùng được pack trong một project. -->
+## Components
 
-## Thành phần
-
-| Thành phần | Việc | Chi tiết |
+| Component | Purpose | Details |
 |---|---|---|
 
-<!--
-Mỗi khái niệm một thư mục ngang hàng trong Runtime/, mỗi thư mục có README riêng chỉ ghi những điều không suy ra được
-khi đọc từng file. Mỗi thư mục một hàng ở bảng trên, cột Chi tiết link tới README đó.
--->
+Link each component README from this table when a component has authoring guidance that cannot be inferred from its source.
 
-## Lịch sử thay đổi
+## Change log
 
-Xem [CHANGELOG.md](CHANGELOG.md).
+See [CHANGELOG.md](CHANGELOG.md).
 
-## Giấy phép
+## License
 
-MIT, xem [LICENSE.md](LICENSE.md).
+MIT; see [LICENSE.md](LICENSE.md).

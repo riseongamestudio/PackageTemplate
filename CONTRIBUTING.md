@@ -189,3 +189,13 @@ Tác giả dùng `git add` cho nguồn mới trước khi kiểm worktree, tạo
 Người bảo trì chuẩn bị pin mới bằng `python <clone-upm>/tools/riseon/cli.py update-tooling --root <repo-pack> --tooling-root <clone-upm> --tooling-sha <40-hex-SHA> --dry-run`, review danh sách file rồi chạy `--apply`. Updater đọc bytes tại Git revision, đồng bộ launcher/pin/caller/input/liên kết CONTRIBUTING và bảo vệ launcher bằng `-text`; người phát hành vẫn kiểm pin công khai sau khi revision UPM được đưa lên remote.
 
 Người kiểm project tích hợp có sẵn dùng `consumer-check --existing-project --allow-local-packages` trên bản chép, giữ profile Odin đã cài và chỉ định `--manifest` khớp project. Evidence phân biệt local/registry và ghi `freshProject: false`; người phát hành vẫn nghiệm thu bằng hai consumer registry mới ở trên.
+## Repository metadata
+
+`package.json` must contain a non-empty English `description` and at least one lowercase domain `keyword`. After creating or releasing a repository, run:
+
+```powershell
+python <clone-upm>/tools/riseon/cli.py repo-meta --check --repo <RepoName>
+python <clone-upm>/tools/riseon/cli.py repo-meta --apply --repo <RepoName>
+```
+
+The CLI reads `package.json` and `riseon-pack.json` as the source of truth and synchronizes description, topics, and homepage through the GitHub API. Topics always include `unity` and `upm`; `openupm` and its homepage are added only after an OpenUPM lookup confirms registration. README, CHANGELOG, and CONTRIBUTING are English documentation for pack users and maintainers. Odin Inspector is required for every RiseOn package; install the licensed SDK before opening Unity.

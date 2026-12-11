@@ -1,73 +1,74 @@
-# Lịch sử thay đổi
+# Change log
 
-Mọi thay đổi đáng kể của `com.riseon.packagename` được ghi ở đây. Định dạng theo
-[Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số theo
-[Semantic Versioning](https://semver.org/lang/vi/).
+All notable changes to `com.riseon.packagename` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Tác giả không dùng `dotnet test` để chạy console contract kể cả khi project cài Test SDK/adapter; coverage VSTest yêu cầu OutputType không khai hoặc là Library.
+- Do not use `dotnet test` to run a console contract, even when the project has the Test SDK and adapter; VSTest coverage requires a library or a project without an executable output type.
 
-- Tác giả dùng `dotnet run` cho console contract; lint/prepush chỉ tính `dotnet test` khi project khai test SDK và framework/adapter VSTest được hỗ trợ. Command exit 0 nhưng không chạy `Main` không còn cấp coverage giả.
+- Use `dotnet run` for console contracts; lint and prepush count `dotnet test` only when the project declares a supported VSTest SDK and framework adapter. An exit code of zero without running `Main` does not provide test coverage.
 
-- Tác giả không tính help/list-only hoặc project path động là test đã chạy; hợp đồng analyzer theo parser CLI và giữ đường report của reusable workflow.
+- Help-only commands, list-only commands, and dynamically selected project paths do not count as executed tests; analyzer contracts follow the CLI parser and retain the reusable workflow report path.
 
-- Tác giả khai test bằng lệnh thực thi trực tiếp khi script không có hợp đồng tĩnh; nội dung trong docstring hay nhánh không chạy không tính coverage.
+- Declare tests with a directly executable command when a script has no static contract; docstrings and unreachable branches do not count as coverage.
 
-- Người bảo trì giữ diagnostics của mọi lượt prepush và kiểm đủ command/job/ref/OS trước khi phát hành; hướng dẫn nêu ranh giới bằng chứng của phiên native.
+- Preserve diagnostics for every prepush run and verify every command, job, ref, and OS before release; the native session report states the limits of its evidence.
 
-- Người bảo trì giữ mọi liên kết standards cùng immutable tooling pin; hướng dẫn prepush và module mới nằm đầy đủ inline. Prepush bắt buộc ba lượt mỗi OS và môi trường riêng từng job.
+- Preserve all standards links with immutable tooling pins; prepush and new-module instructions remain inline. Prepush requires three complete runs on each OS with an isolated environment for each job.
 
-### Sửa
+### Fixed
 
-- Tác giả và người phát hành đọc quy ước module tùy chọn/pack riêng, nối mọi test/contract vào CI và chạy prepush trên đủ OS trước push; trạng thái phát hành hoàn tất yêu cầu CI xanh tại SHA tag trên cả tag/main. Thay đổi hướng dẫn không phát hành version package mới.
+- Authors and publishers follow the optional-module and pack-specific rules, connect every test and contract to CI, and run prepush on every required OS before pushing; completion requires green CI at the tag SHA on both the tag and main. Documentation-only changes do not publish a package version.
 
-- Người bảo trì dùng tooling chép đầy đủ SDK Odin được chỉ định dù SDK hoặc DLL bị Git ignore; hướng dẫn sandbox mô tả đúng phạm vi gate no-Odin. Người tạo pack giữ snapshot package theo policy Git và kiểm an toàn nguồn. Không phát hành version package cho cập nhật pin tooling này.
+- Maintainers use tooling that copies the specified Odin SDK even when the SDK or DLL is ignored by Git; sandbox documentation describes the no-Odin gate precisely. Pack authors keep the package snapshot according to Git policy and verify source safety. Tooling pin changes do not publish a package version.
 
-- Người bảo trì dùng tooling đã sửa E_META giả của cache bị Git ignore và diagnostic compiler giả từ log Unity ILPP. Fixture init root/monorepo kiểm cache kèm sidecar vẫn xanh, sidecar mồ côi không bị ignore vẫn đỏ. Không phát hành version package cho thay đổi tooling này.
+- Tooling now distinguishes ignored cache metadata from real `E_META` errors and compiler diagnostics from Unity ILPP logs. Init fixtures cover root and monorepo caches with sidecars; a real orphan sidecar remains an error.
 
-- Người bảo trì kiểm init root/monorepo bằng bytes Git blob tại revision skeleton đã chọn, kể cả clean checkout có `core.autocrlf=true`; fixture xác nhận CRLF của working tree không làm sai phép so sánh `.npmignore`.
+- Init checks root and monorepo files against Git blob bytes at the selected skeleton revision, including clean Windows checkouts with `core.autocrlf=true`; CRLF in the working tree does not change `.npmignore` comparison.
 
-- Tác giả giữ sidecar tooling hợp lệ theo policy validator thống nhất cho worktree/ref/archive; người đóng gói loại cả nguồn tooling và sidecar qua `.npmignore` hoặc export-ignore. Người bảo trì cập nhật pin tooling cùng launcher/workflow, không phát hành package vì thay đổi chỉ thuộc tooling.
+- Tooling sidecars follow one validator policy for worktree, ref, and archive; package archives exclude tooling sources and sidecars through `.npmignore` or export-ignore. Maintainers update the tooling pin together with launcher and workflow without publishing a package version.
 
-- Tác giả bỏ qua `.meta` Unity mới tạo cho các mục tooling được validator miễn trong repo template và giữ sidecar hợp lệ đã theo dõi. Tooling đã pin chép nguyên `.gitignore` từ revision skeleton được chọn khi init, nên pack mới nhận đủ quy tắc; pack đã có cần tự gộp theo diff.
-- Tác giả dùng mẫu boot khai dependency `com.riseon.bootstrapper` và thêm assembly reference `RiseOn.Bootstrapper` theo CONTRIBUTING, giữ gate `ODIN_INSPECTOR` để hai file mẫu biên dịch trong assembly runtime của pack.
-- Người bảo trì rollout template dùng revision UPM đã public; kiểm mặc định xác minh pin, bundle và reusable workflow qua mạng trước init để chặn SHA chỉ tồn tại local.
-- Tác giả và reviewer theo đường onboarding của template và init tới cùng bộ chuẩn đầy đủ về commit, bố cục/hook component, họ API đối xứng và mô tả package/repo; pin, digest và hai caller dùng revision UPM đã review của P01.
-- Người bảo trì kiểm nội dung luật từ CONTRIBUTING của template và output init root/monorepo; bước kiểm local không thay nghiệm thu tải revision qua mạng trước khi bàn giao.
+- New Unity `.meta` files for validator-exempt template tooling are ignored while valid tracked sidecars are preserved. Init copies the complete `.gitignore` from the selected skeleton revision; existing packs merge those rules manually.
 
-- Người bảo trì template kiểm init root/monorepo, chạy lại giữ GUID và validator worktree/Git trên Windows/Linux bằng pin hiện tại; skeleton tiếp tục không có meta dùng chung.
+- The boot samples declare `com.riseon.bootstrapper`, reference `RiseOn.Bootstrapper`, and keep the `ODIN_INSPECTOR` gate so both sample files compile in the runtime assembly.
 
-- Người bảo trì dùng cùng revision tooling cho launcher, lint và release; validator kiểm meta/GUID ở gốc plugin `.androidlib`.
+- Template rollout uses a public UPM revision; the default check verifies the pin, bundle, and reusable workflow over the network before init, preventing a SHA that exists only locally.
 
-### Đồng bộ chung
+- Authors and reviewers follow the template and init onboarding contract for commits, component layout and hooks, symmetric API families, and package/repository descriptions; the pin, digest, and both callers use the reviewed UPM revision.
 
-- Người bảo trì dùng launcher, checklist và workflow lint/release cùng revision UPM có kiểm SHA/digest. Dev chạy `python tools/riseon.py check` theo CONTRIBUTING; repo nguồn giữ tooling ngoài archive package.
+- Template checks cover the CONTRIBUTING rules and init output for root and monorepo projects; the local check does not replace loading the pinned revision from the network before handoff.
 
-- Người dùng tra repository nguồn từ metadata package và cài đúng version của manifest trong ví dụ README. Người bảo trì kiểm bytes C# trong worktree, Git blob và archive trước khi phát hành; version giữ nguyên tới bước phát hành.
+- Template init preserves GUIDs on rerun and the validator passes on Windows and Linux; the skeleton has no shared `.meta` files.
 
-### Thêm
+- Launcher, lint, and release use one tooling revision; the validator checks metadata and GUIDs at the `.androidlib` plugin root.
 
-- Tác giả tích hợp Bootstrapper dùng hai mẫu `Templates~/BootStep.cs.txt` và `BootStepSettings.cs.txt`, triển khai `ExecuteAsync`, khai dependency `com.riseon.bootstrapper` và tạo asset settings trong Resources của project.
-- Tác giả tạo bước boot thay `#SCRIPTNAME#` và `#NAMESPACE#` trong cả hai mẫu theo hướng dẫn CONTRIBUTING; tác giả đã chép mẫu bổ sung namespace khớp config/asmdef cho SDK, stage, step và settings.
-- Tác giả chọn sorting order theo CONTRIBUTING: UI game 0–9999, màn che Scene 10000–19999 (mặc định 15000), Debug do Unity vẽ 20000–29999 và giả lập native/OS trong Editor 30000–32767; mỗi pack chỉ kiểm và mô tả dải của mình.
+### Shared
 
-- Tác giả tạo pack có launcher kiểm SHA/digest, workflow lint/release pin cùng revision, checklist review và hướng dẫn root/monorepo/sandbox.
+- The launcher, checklist, and lint/release workflows use one UPM revision with SHA and digest verification. Developers run `python tools/riseon.py check` as documented, while tooling remains outside the package archive.
 
-### Sửa
+- Users find the source repository from package metadata and install the manifest version shown in README examples. Maintainers verify C# bytes in the worktree, Git blob, and archive before release; the version stays unchanged until release.
 
-- Người tích hợp có bước nghiệm thu pin bằng bootstrap cache trống và kiểm liên kết luật/workflow; HTTP 404 giữ trạng thái bàn giao chưa hoàn tất.
-- Tác giả dùng skeleton C# có BOM/CRLF/không newline cuối, repository metadata và marker cài đặt riêng cho package.
-- Người thiếu Odin nhận hướng dẫn cài SDK có license từ Requirements.
+### Added
 
-### Nâng cấp
+- Bootstrapper integration uses `Templates~/BootStep.cs.txt` and `BootStepSettings.cs.txt`, implements `ExecuteAsync`, declares `com.riseon.bootstrapper`, and creates the settings asset under project Resources.
+- Boot steps replace `#SCRIPTNAME#` and `#NAMESPACE#` in both templates; the additional sample namespace matches the SDK, stage, step, and settings configuration.
+- Authors select sorting order from CONTRIBUTING: game UI 0-9999, Scene overlays 10000-19999 (default 15000), Debug-drawn content 20000-29999, and native/OS simulation in the Editor 30000-32767; each pack documents only its own range.
+- New packs include launcher SHA/digest checks, lint/release workflow pins at one revision, a review checklist, and root/monorepo/sandbox instructions.
 
-- Tác giả tạo repo đích trống bằng init, tách repo/package/namespace/path và kiểm diff trước khi áp dụng.
-- Người tích hợp giữ cùng SHA trong riseon-tooling.json, hai workflow và input tooling-sha; cài requirements đã pin, sinh meta riêng trong sandbox và chép lại sau review.
-- Người bảo trì giữ package placeholder ở version hiện có, không tạo tag/release cho template.
+### Fixed
+
+- Integrators can validate the pin with an empty bootstrap cache and verify standards and workflow links; HTTP 404 keeps handoff incomplete.
+- The C# skeleton uses BOM, CRLF, and no final newline, with repository metadata and a package-specific installation marker.
+- Requirements documents the licensed Odin SDK installation for projects that do not have Odin yet.
+
+### Upgrade
+
+- Create an empty target repository with init, keep repository/package/namespace/path separate, and review the diff before applying it.
+- Keep the same SHA in `riseon-tooling.json`, both workflows, and `tooling-sha`; install the pinned requirements, generate package metadata in a separate sandbox, and copy reviewed sidecars back.
+- Keep the template placeholder at its current version; do not create a tag or release for template-only changes.
 
 ## [1.0.0] - YYYY-MM-DD
 
-### Thêm
+### Added
 
-<!-- Những gì bản đầu tiên có, mỗi ý một dòng; đổi YYYY-MM-DD thành ngày đặt tag. -->
+<!-- Record the first release contents here and replace YYYY-MM-DD with the tag date. -->
