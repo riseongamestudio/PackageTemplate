@@ -105,6 +105,7 @@ def main():
         # Fixture repositories are local only. Exercise actual init file writes,
         # but do not project their metadata onto GitHub. Keep generated pins unchanged.
         candidate = args.candidate_tooling_root.resolve()
+        run([sys.executable, "-m", "pip", "install", "-r", candidate / "tools/riseon/requirements.txt"])
         runner = ("import sys; sys.path.insert(0, sys.argv.pop(1)); "
                   "from riseon.cli import create_parser; "
                   "args = create_parser().parse_args(); "
