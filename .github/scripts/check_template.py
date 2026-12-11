@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def run(args, cwd=ROOT):
-    result = subprocess.run(list(map(str, args)), cwd=cwd, capture_output=True, check=True, timeout=180)
+    result = subprocess.run(list(map(str, args)), cwd=cwd, capture_output=True, timeout=180)
+    if result.returncode:
+        sys.stderr.write(result.stdout.decode("utf-8", "replace"))
+        sys.stderr.write(result.stderr.decode("utf-8", "replace"))
+        result.check_returncode()
     if result.stderr:
         sys.stderr.write(result.stderr.decode("utf-8", "replace"))
     return result.stdout
@@ -63,7 +67,8 @@ def check_standards(contributing, pin, tooling_root, documents):
     # Generated pack entries link to canonical standards; the template's own
     # contribution guide carries the additional author/reviewer instructions.
     for document in (code, (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8-sig")):
-        for phrase in ("HKCU\\Environment", "profile shell", "/etc/paths.d", "EditorPrefs/registry",
+        assert "profile shell" in document or "shell profiles" in document, "Account settings policy must protect shell profiles"
+        for phrase in ("HKCU\\Environment", "/etc/paths.d", "EditorPrefs/registry",
                        "git config --global", "dotnet_env", "guard_user_wide_state"):
             assert phrase in document, "Account settings policy is incomplete: " + phrase
     for phrase in ("Runtime/", "interface", "base abstract", "Concretes/", "SetupEditor", "Reset",
@@ -79,6 +84,8 @@ def check_standards(contributing, pin, tooling_root, documents):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tooling-root", type=Path)
+    parser.add_argument("--candidate-tooling-root", type=Path,
+                        help="Exercise new init/validation without changing the consumer tooling pin")
     args = parser.parse_args()
     launcher = [sys.executable, "-B", ROOT / "tools/riseon.py"]
     if args.tooling_root:
@@ -94,6 +101,16 @@ def main():
     run([sys.executable, "-m", "pip", "install", "-r", bundle["requirements"]])
     if not args.tooling_root:
         assert json.loads(run(launcher + ["check-tooling-pin", "--root", ROOT]))["state"] == "PUBLIC_TOOLING_VERIFIED"
+    if args.candidate_tooling_root:
+        # Fixture repositories are local only. Exercise actual init file writes,
+        # but do not project their metadata onto GitHub. Keep generated pins unchanged.
+        candidate = args.candidate_tooling_root.resolve()
+        runner = ("import sys; sys.path.insert(0, sys.argv.pop(1)); "
+                  "from riseon.cli import create_parser; "
+                  "args = create_parser().parse_args(); "
+                  "args.apply = False; raise SystemExit(args.func(args))")
+        launcher = [sys.executable, "-B", "-c", runner, candidate / "tools"]
+        print("Candidate tooling: " + run(["git", "-C", candidate, "rev-parse", "HEAD"]).decode().strip(), flush=True)
     template_sha = run(["git", "rev-parse", "HEAD"]).decode().strip()
     expected_npmignore = run(["git", "show", template_sha + ":.npmignore"])
     with tempfile.TemporaryDirectory(prefix="template-fixtures-") as temp:

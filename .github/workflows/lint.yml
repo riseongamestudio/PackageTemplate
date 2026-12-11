@@ -24,8 +24,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Check out the candidate init and English validator
+        uses: actions/checkout@v4
+        with:
+          repository: riseongamestudio/upm
+          ref: aaf247b2f062e299945a67000425bd593d700074
+          path: .candidate-tooling
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Initialize and validate the actual skeleton
-        run: python -B .github/scripts/check_template.py
+        run: python -B .github/scripts/check_template.py --candidate-tooling-root .candidate-tooling
