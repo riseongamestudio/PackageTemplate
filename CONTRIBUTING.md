@@ -124,3 +124,5 @@ python <clone-upm>/tools/riseon/cli.py repo-meta --apply --repo <RepoName>
 ```
 
 The CLI reads `package.json` and `riseon-pack.json` as the source of truth and synchronizes description, topics, and homepage through GitHub. Repositories without a package manifest use a validated repository-owned `repo-meta.json`. Topics always include `unity` and `upm`; `openupm` and its homepage are added only after an OpenUPM lookup confirms registration. README, CHANGELOG, and CONTRIBUTING are English documentation for pack users and maintainers. Odin Inspector is required for every RiseOn package; install the licensed SDK before opening Unity.
+
+Package `keywords` describe the domain. The tooling owns the infrastructure topics `unity`, `upm`, and `openupm`; writing them in `keywords` cannot claim registry registration. For a monorepo, the homepage targets a package whose registration was confirmed. Every configured package path must remain inside its checkout, including after resolving filesystem links. Local and remote checks use the same manifest selection and validation rules; unreadable or malformed sources fail the check.
