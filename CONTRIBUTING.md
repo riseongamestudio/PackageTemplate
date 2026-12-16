@@ -30,7 +30,7 @@ Store module fields in the main pack's settings asset using a type owned by the 
 
 Create a separate pack when any condition is missing. Provider features such as Ads mediation or Analytics providers are listed through PackAdapters with Install/Update/Uninstall. A self-contained pack such as Data or Achievement must not mention or suggest its optional cloud pack; the extension has its own settings page. The monorepo README still lists every package.
 
-Install Git, Python 3.11+, Unity Hub, and Unity 6000.3.19f1 with Android/iOS modules and a valid Unity license. Odin profile runs require a licensed Odin SDK. Release and registry work require repository/Actions access and approved source ownership.
+Install Git, Python 3.11+, Unity Hub, and Unity 6000.7.0f1 with Android/iOS modules and a valid Unity license. Keep `package.json` at the Unity 6000.3 compatibility minimum unless a package requires newer APIs. The frozen tooling CI host remains Unity 6000.3.19f1; validate compatibility there before release. A project editor migration alone does not raise a package minimum. Odin profile runs require a licensed Odin SDK. Release and registry work require repository/Actions access and approved source ownership.
 
 Review optional module APIs, settings and extension points against the code standard. Keep provider features in PackAdapters with Install/Update/Uninstall actions. A self-contained pack must not mention an optional cloud extension in its core README or manifest. Reviewers check real SDK errors and fallbacks; lint does not prove UX, native behavior, or accessibility.
 

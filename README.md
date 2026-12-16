@@ -20,7 +20,8 @@ Package `com.riseon.packagename`, namespace `RiseOn.PackageName`.
 
 | Dependency | How to provide it | Purpose |
 |---|---|---|
-| Unity 6000.3 | Install the editor version used by the package | Package development |
+| Unity 6000.3 or later | Package minimum declared in `package.json` | Consumer compatibility baseline |
+| Unity 6000.7.0f1 | Install for current package development | Development editor; the frozen tooling CI host remains 6000.3.19f1 |
 | Odin Inspector | Install the licensed SDK from the Asset Store before opening Unity | Required by every RiseOn package; the Requirements assembly reports a clear error when it is absent |
 
 Every runtime and editor assembly must retain its `ODIN_INSPECTOR` define constraint. Only `Editor/Requirements` is allowed to compile without that define so a project receives the diagnostic instead of a hidden fallback.
