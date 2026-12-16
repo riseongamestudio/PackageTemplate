@@ -8,9 +8,9 @@ permissions:
 jobs:
   lint:
     if: github.repository != 'riseongamestudio/PackageTemplate'
-    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@f2dcb42dfeb35108ad7bb104513df4f76eb5b317
+    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@6d334afd277a72a5e6a8afefeaa502de2e718e6f
     with:
-      tooling-sha: f2dcb42dfeb35108ad7bb104513df4f76eb5b317
+      tooling-sha: 6d334afd277a72a5e6a8afefeaa502de2e718e6f
   template:
     if: github.repository == 'riseongamestudio/PackageTemplate'
     strategy:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: riseongamestudio/upm
-          ref: aaf247b2f062e299945a67000425bd593d700074
+          ref: 6d334afd277a72a5e6a8afefeaa502de2e718e6f
           path: .candidate-tooling
           persist-credentials: false
       - uses: actions/setup-python@v5
