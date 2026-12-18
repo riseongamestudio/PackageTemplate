@@ -4,6 +4,11 @@ All notable changes to `com.riseon.packagename` are documented here. The format 
 
 ## [Unreleased]
 
+### Breaking baseline
+
+- New packages require Unity 6000.7.0f1 or later (`unity: "6000.7"`, `unityRelease: "0f1"`). Development, CI and consumers share this minimum. Existing packages adopting this minimum must raise their major version.
+- Template CI reads its candidate checkout revision from the caller's own immutable pin, rejects tooling configured with an older Unity host before init, and checks the minimum and root/monorepo init output. The template repository skips the package release job; its `1.0.0` is a new-package placeholder, not a new template release. No template tag is required.
+
 - Do not use `dotnet test` to run a console contract, even when the project has the Test SDK and adapter; VSTest coverage requires a library or a project without an executable output type.
 
 - Use `dotnet run` for console contracts; lint and prepush count `dotnet test` only when the project declares a supported VSTest SDK and framework adapter. An exit code of zero without running `Main` does not provide test coverage.
@@ -14,7 +19,7 @@ All notable changes to `com.riseon.packagename` are documented here. The format 
 
 - Preserve diagnostics for every prepush run and verify every command, job, ref, and OS before release; the native session report states the limits of its evidence.
 
-- Preserve all standards links with immutable tooling pins; prepush and new-module instructions remain inline. Prepush requires three complete runs on each OS with an isolated environment for each job.
+- Preserve all standards links with immutable tooling pins; prepush and new-module instructions remain inline. Release verification runs each required OS once on the exact candidate SHA, with an isolated environment for each job; retain failed evidence and rerun only the corrected affected step.
 
 ### Fixed
 
@@ -30,7 +35,7 @@ All notable changes to `com.riseon.packagename` are documented here. The format 
 
 - New Unity `.meta` files for validator-exempt template tooling are ignored while valid tracked sidecars are preserved. Init copies the complete `.gitignore` from the selected skeleton revision; existing packs merge those rules manually.
 
-- The boot samples declare `com.riseon.bootstrapper`, reference `RiseOn.Bootstrapper`, and keep the `ODIN_INSPECTOR` gate so both sample files compile in the runtime assembly.
+- The boot samples declare `com.riseon.bootstrapper`, reference `RiseOn.Bootstrapper`, and keep the `ODIN_INSPECTOR_4` gate so both sample files compile in the runtime assembly.
 
 - Template rollout uses a public UPM revision; the default check verifies the pin, bundle, and reusable workflow over the network before init, preventing a SHA that exists only locally.
 
