@@ -30,9 +30,15 @@ Store module fields in the main pack's settings asset using a type owned by the 
 
 Create a separate pack when any condition is missing. Provider features such as Ads mediation or Analytics providers are listed through PackAdapters with Install/Update/Uninstall. A self-contained pack such as Data or Achievement must not mention or suggest its optional cloud pack; the extension has its own settings page. The monorepo README still lists every package.
 
-Install Git, Python 3.11+, Unity Hub, and Unity 6000.7.0f1 with Android/iOS modules and a valid Unity license. Keep `package.json` at the Unity 6000.3 compatibility minimum unless a package requires newer APIs. The frozen tooling CI host remains Unity 6000.3.19f1; validate compatibility there before release. A project editor migration alone does not raise a package minimum. Odin profile runs require a licensed Odin SDK. Release and registry work require repository/Actions access and approved source ownership.
+Install Git, Python 3.11+, Unity Hub, and Unity 6000.7.0f1 with Android/iOS modules and a valid Unity license. Declare `"unity": "6000.7"` and `"unityRelease": "0f1"` in `package.json`. Use Unity 6000.7.0f1 or later for development, CI, sandbox and consumer checks. This baseline increase is a breaking change for existing packages: raise their major version and document the upgrade. Do not add compatibility branches for older editors. Odin profile runs require a licensed Odin SDK. Release and registry work require repository/Actions access and approved source ownership.
 
 Review optional module APIs, settings and extension points against the code standard. Keep provider features in PackAdapters with Install/Update/Uninstall actions. A self-contained pack must not mention an optional cloud extension in its core README or manifest. Reviewers check real SDK errors and fallbacks; lint does not prove UX, native behavior, or accessibility.
+
+## Template and package versions
+
+PackageTemplate is a GUID-free starter. Its `package.json` version `1.0.0` is the default for a new independent package; it is not the release version of this template repository. Init selects the target version with `--version` and replaces the installation example and manifest together. Do not tag or publish the placeholder package. Existing packages that raise their Unity minimum to 6000.7.0f1 need a new major version and migration notes; keep old tags and released assets immutable.
+
+Before init or release, regenerate each caller's own tooling pin with the approved public updater, review its dry-run and verify the generated pin and workflow files. The reviewed tooling must use the same minimum Unity editor. A template source change alone does not update a generated pin or prove a hosted/Unity gate.
 
 ## Initialize from the template
 
@@ -104,7 +110,7 @@ Run the validator on the worktree and after commit on `--ref HEAD`. Do not uploa
 
 Use sorting ranges 0-9999 for game UI, 10000-19999 for Scene overlays, 20000-29999 for Debug, and 30000-32767 for native/OS emulation in the Editor. Each pack documents only its own range.
 
-For a Bootstrapper step, copy `Templates~/BootStep.cs.txt` and `Templates~/BootStepSettings.cs.txt` into the runtime assembly, replace `#SCRIPTNAME#` and `#NAMESPACE#`, add the Bootstrapper dependency and asmdef reference, keep `ODIN_INSPECTOR`, and implement `ExecuteAsync`. Keep SDK, stage, step, and settings in the pack namespace. Settings assets live in the developer project, not the package. Add tests using `RiseOn.Bootstrapper.Testing` and `PrebuildSetup`.
+For a Bootstrapper step, copy `Templates~/BootStep.cs.txt` and `Templates~/BootStepSettings.cs.txt` into the runtime assembly, replace `#SCRIPTNAME#` and `#NAMESPACE#`, add the Bootstrapper dependency and asmdef reference, keep `ODIN_INSPECTOR_4`, and implement `ExecuteAsync`. Keep SDK, stage, step, and settings in the pack namespace. Settings assets live in the developer project, not the package. Add tests using `RiseOn.Bootstrapper.Testing` and `PrebuildSetup`.
 
 ## Consumer acceptance and file format
 
