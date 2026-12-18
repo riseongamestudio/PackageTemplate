@@ -110,7 +110,7 @@ Run the validator on the worktree and after commit on `--ref HEAD`. Do not uploa
 
 Use sorting ranges 0-9999 for game UI, 10000-19999 for Scene overlays, 20000-29999 for Debug, and 30000-32767 for native/OS emulation in the Editor. Each pack documents only its own range.
 
-For a Bootstrapper step, copy `Templates~/BootStep.cs.txt` and `Templates~/BootStepSettings.cs.txt` into the runtime assembly, replace `#SCRIPTNAME#` and `#NAMESPACE#`, add the Bootstrapper dependency and asmdef reference, keep `ODIN_INSPECTOR_4_1`, and implement `ExecuteAsync`. Keep SDK, stage, step, and settings in the pack namespace. Settings assets live in the developer project, not the package. Add tests using `RiseOn.Bootstrapper.Testing` and `PrebuildSetup`.
+For a Bootstrapper step, copy `Templates~/BootStep.cs.txt` and `Templates~/BootStepSettings.cs.txt` into the runtime assembly, replace `#SCRIPTNAME#` and `#NAMESPACE#`, add the Bootstrapper dependency and asmdef reference, keep `ODIN_INSPECTOR_4_1`, and implement `ExecuteAsync`. Keep SDK, stage, step, and settings in the pack namespace. Settings assets live in the developer project, not the package. Add tests using `RiseOn.Bootstrap.Testing` and `PrebuildSetup`.
 
 ## Consumer acceptance and file format
 
