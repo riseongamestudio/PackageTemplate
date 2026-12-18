@@ -23,7 +23,7 @@ Package `com.riseon.packagename`, namespace `RiseOn.PackageName`.
 | Unity 6000.7.0f1 or later | Install the editor and declare `unity: "6000.7"`, `unityRelease: "0f1"` in `package.json` | Minimum supported editor for development, CI, and consumers |
 | Odin Inspector | Install the licensed SDK from the Asset Store before opening Unity | Required by every RiseOn package; the Requirements assembly reports a clear error when it is absent |
 
-Every runtime and editor assembly must retain its `ODIN_INSPECTOR_4` define constraint. Only `Editor/Requirements` is allowed to compile without that define so a project receives the diagnostic instead of a hidden fallback.
+Every runtime and editor assembly must retain its `ODIN_INSPECTOR_4_1_4_1` define constraint. Only `Editor/Requirements` is allowed to compile without that define so a project receives the diagnostic instead of a hidden fallback.
 
 ## Installation
 
