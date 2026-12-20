@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: riseongamestudio/upm
-          ref: 6d334afd277a72a5e6a8afefeaa502de2e718e6f
+          ref: f1e29294282e631523e2fdf76ae2eb377dcba9ce
           path: .candidate-tooling
           persist-credentials: false
       - uses: actions/setup-python@v5
