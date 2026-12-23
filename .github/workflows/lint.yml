@@ -24,11 +24,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Read the pinned tooling revision
+        id: pin
+        shell: bash
+        run: echo "sha=$(jq -er .commit riseon-tooling.json)" >> "$GITHUB_OUTPUT"
       - name: Check out the candidate init and English validator
         uses: actions/checkout@v4
         with:
           repository: riseongamestudio/upm
-          ref: f1e29294282e631523e2fdf76ae2eb377dcba9ce
+          ref: ${{ steps.pin.outputs.sha }}
           path: .candidate-tooling
           persist-credentials: false
       - uses: actions/setup-python@v5
