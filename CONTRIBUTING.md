@@ -1,6 +1,6 @@
 # Create and contribute to a RiseOn package
 
-Authors and reviewers read the [UPM contribution rules](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/CONTRIBUTING.md), [code standard](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/docs/standards/code.md), [Editor UI standard](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/docs/standards/editor-ui.md), [documentation standard](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/docs/standards/documentation.md), and [release standard](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/docs/standards/release.md).
+Authors and reviewers read the [UPM contribution rules](https://github.com/riseongamestudio/upm/blob/2692da467eb5cc036c07d7bcb757260535cedaba/CONTRIBUTING.md), [code standard](https://github.com/riseongamestudio/upm/blob/2692da467eb5cc036c07d7bcb757260535cedaba/docs/standards/code.md), [Editor UI standard](https://github.com/riseongamestudio/upm/blob/2692da467eb5cc036c07d7bcb757260535cedaba/docs/standards/editor-ui.md), [documentation standard](https://github.com/riseongamestudio/upm/blob/2692da467eb5cc036c07d7bcb757260535cedaba/docs/standards/documentation.md), and [release standard](https://github.com/riseongamestudio/upm/blob/2692da467eb5cc036c07d7bcb757260535cedaba/docs/standards/release.md).
 
 Keep const names PascalCase, private/internal fields lowerCamelCase, comments in American English, and C# files in UTF-8 BOM + CRLF without a final newline. Reviewers check real extension roles, SDK errors, and fallbacks that hide errors. Direct API or data changes require migration notes in `[Unreleased]` and may require a major version; compatible API additions are minor; bug, documentation, and byte changes are patch. UI changes use Utils and preserve screenshots and interaction evidence. Lint does not prove UX or native runtime behavior.
 
@@ -100,17 +100,17 @@ Write the real package README, description, dependency table, examples, and `[Un
 
 ## Sandbox and pre-commit checks
 
-Use the [public sandbox recipe](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/docs/sandbox.md) with a new output directory outside the repository and a finite timeout. Check both `no-odin` and `odin` profiles; for monorepos pass one `--source` per package. Unity creates `.meta` files in the copy; compare the inventory and copy only the required new sidecars back, preserving existing GUIDs and checking for duplicates. Keep evidence outside the repository and never upload a licensed SDK.
+Use the [public sandbox recipe](https://github.com/riseongamestudio/upm/blob/2692da467eb5cc036c07d7bcb757260535cedaba/docs/sandbox.md) with a new output directory outside the repository and a finite timeout. Check both `no-odin` and `odin` profiles; for monorepos pass one `--source` per package. Unity creates `.meta` files in the copy; compare the inventory and copy only the required new sidecars back, preserving existing GUIDs and checking for duplicates. Keep evidence outside the repository and never upload a licensed SDK.
 
 For a Windows check, use `python -B tools/riseon.py check --root <destination> --all --worktree --json-output <outside-repository>/worktree.json`, then run the same command with `--ref HEAD`. The no-Odin profile may report only the documented Requirements diagnostics. The Odin profile must compile the full closure and import its Unity assets; parse or import errors block acceptance even when Unity exits zero.
 
 Run the validator on the worktree and after commit on `--ref HEAD`. Do not upload the sandbox or a licensed SDK. Release uses the shared runbook, approves semver and dependencies before tagging, and verifies assets, Index, and served receipts. A root pack uses `v<version>`; a monorepo uses `<package-id>/<version>`.
 
-## Sorting and Bootstrapper
+## Sorting and Bootstrap
 
 Use sorting ranges 0-9999 for game UI, 10000-19999 for Scene overlays, 20000-29999 for Debug, and 30000-32767 for native/OS emulation in the Editor. Each pack documents only its own range.
 
-For a Bootstrapper step, copy `Templates~/BootStep.cs.txt` and `Templates~/BootStepSettings.cs.txt` into the runtime assembly, replace `#SCRIPTNAME#` and `#NAMESPACE#`, add the Bootstrapper dependency and asmdef reference, keep `ODIN_INSPECTOR_4_1`, and implement `ExecuteAsync`. Keep SDK, stage, step, and settings in the pack namespace. Settings assets live in the developer project, not the package. Add tests using `RiseOn.Bootstrapper.Testing` and `PrebuildSetup`.
+For a boot step, copy `Templates~/BootStep.cs.txt` into the runtime assembly and replace `#SCRIPTNAME#` and `#NAMESPACE#`. Add `com.riseon.bootstrap` and `com.cysharp.unitask` to the package dependencies, reference `RiseOn.Bootstrap` and `UniTask` in the asmdef, and implement `ExecuteAsync`. The step reports every failure with the actions it supports; the project chooses what happens on the Bootstrap settings page, so a pack never decides that for the game. Add tests using `RiseOn.Bootstrap.Testing`, which compile when the project lists `com.riseon.bootstrap` under `testables`.
 
 ## Consumer acceptance and file format
 

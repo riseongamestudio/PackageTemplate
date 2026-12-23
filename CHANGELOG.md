@@ -35,7 +35,7 @@ All notable changes to `com.riseon.packagename` are documented here. The format 
 
 - New Unity `.meta` files for validator-exempt template tooling are ignored while valid tracked sidecars are preserved. Init copies the complete `.gitignore` from the selected skeleton revision; existing packs merge those rules manually.
 
-- The boot samples declare `com.riseon.bootstrapper`, reference `RiseOn.Bootstrapper`, and keep the `ODIN_INSPECTOR_4_1` gate so both sample files compile in the runtime assembly.
+- A boot step starts from `Templates~/BootStep.cs.txt`, written for `com.riseon.bootstrap` 8: its defaults live in the step, it reports failures with the actions it supports, and the project decides what happens on the Bootstrap settings page.
 
 - Template rollout uses a public UPM revision; the default check verifies the pin, bundle, and reusable workflow over the network before init, preventing a SHA that exists only locally.
 
@@ -55,8 +55,6 @@ All notable changes to `com.riseon.packagename` are documented here. The format 
 
 ### Added
 
-- Bootstrapper integration uses `Templates~/BootStep.cs.txt` and `BootStepSettings.cs.txt`, implements `ExecuteAsync`, declares `com.riseon.bootstrapper`, and creates the settings asset under project Resources.
-- Boot steps replace `#SCRIPTNAME#` and `#NAMESPACE#` in both templates; the additional sample namespace matches the SDK, stage, step, and settings configuration.
 - Authors select sorting order from CONTRIBUTING: game UI 0-9999, Scene overlays 10000-19999 (default 15000), Debug-drawn content 20000-29999, and native/OS simulation in the Editor 30000-32767; each pack documents only its own range.
 - New packs include launcher SHA/digest checks, lint/release workflow pins at one revision, a review checklist, and root/monorepo/sandbox instructions.
 
